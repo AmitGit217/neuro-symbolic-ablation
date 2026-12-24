@@ -4,12 +4,17 @@ Controlled experiments on whether neural guidance, synthetic daydreaming, partia
 
 **Complexity is not evidence of intelligence.** Every added component has to earn its place in a matched ablation.
 
-This repository currently contains:
+This repository contains:
 
-1. **v1.0**, preserved unchanged under [`v1/`](v1/).
-2. **v2.0 Phase 0 + Phase 1**: methodology audit, corrected documentation, and a modular benchmark foundation with anti-leakage tests.
+1. **v1.0**, preserved unchanged under [`v1/`](v1/). Audit: [`docs/AUDIT-v1.md`](docs/AUDIT-v1.md).
+2. **v2.0**, a frozen five-DSL benchmark and the Phase 4 nine-arm evaluation.
 
-Phase 2 implements the controlled A0–A8 ablation, paired statistics, and a labeled pilot on the original list DSL. Phase 3 expands the frozen benchmark to five DSL families, depths 1–8, seven structural generalization conditions, and 20 evaluation seeds. The full Phase 4 nine-arm evaluation has not been run.
+Start here for the verified v2.0 record:
+
+- [`docs/AUDIT-v1.md`](docs/AUDIT-v1.md) — what v1.0 actually ran
+- [`docs/BENCHMARK-v2-DISTRIBUTIONS.md`](docs/BENCHMARK-v2-DISTRIBUTIONS.md) — frozen 10,000-task distributions
+- [`docs/PHASE4-FREEZE.md`](docs/PHASE4-FREEZE.md) — pre-registered Phase 4 protocol
+- [`reports/FINAL_REPORT_v2.md`](reports/FINAL_REPORT_v2.md) — full evaluation, statistics, and hypothesis verdicts
 
 ## v1.0 historical record (corrected)
 
@@ -54,7 +59,7 @@ Partial credit vs compression was separated only in a post-hoc diagnostic (79.2%
 
 Pre-registered hypotheses H1–H6 are listed in the v2.0 specification. A hypothesis may fail. Interpretations stay fixed after results are seen.
 
-### v2.0 arms (configs frozen; full evaluation is Phase 4)
+### v2.0 arms
 
 | Arm | Configuration | Purpose |
 |---|---|---|
@@ -69,6 +74,44 @@ Pre-registered hypotheses H1–H6 are listed in the v2.0 specification. A hypoth
 | A8 | Task-id neural model | Memorization diagnostic only |
 
 A8 is reported separately. It is not a few-shot generalization baseline.
+
+## Phase 4 verified results
+
+Frozen evaluation: 10,000 standard IID tasks, 20 seeds, candidate budget 2,000. Full write-up: [`reports/FINAL_REPORT_v2.md`](reports/FINAL_REPORT_v2.md).
+
+| Arm | ID exact | OOD exact | Mean candidate evals |
+|---|---:|---:|---:|
+| A0 BFS | 36.26% | 32.31% | 1302.8 |
+| A1 partial credit | 54.21% | 46.75% | 905.4 |
+| A2 verified macros | 53.69% | 46.61% | 913.0 |
+| A3 macros + behavioral dedup | 59.73% | 50.81% | 789.1 |
+| A4 neural transducer | 0.03% | 0.00% | 0 |
+| A5 A3 + guidance | 59.58% | 50.61% | 791.2 |
+| A6 A5 + daydreaming | 59.56% | 50.61% | 792.4 |
+| A7 learned abstractions | 59.23% | 50.39% | 798.0 |
+| A8 memorization diagnostic | 0.88% | 0.26% | 0 |
+
+| Hypothesis | Verdict |
+|---|---|
+| H1 partial credit beats BFS | Supported |
+| H2 compression beats partial credit | Failed |
+| H3 behavioral dedup improves efficiency | Supported |
+| H4 neural guidance improves A3 | Inconclusive |
+| H5 daydreaming improves real tasks | Inconclusive |
+| H6 learned abstractions beat fixed macros | Failed |
+
+The hybrid A6 system did not beat optimized symbolic A3 by the pre-registered 2 pp margin.
+
+![ID and OOD accuracy by arm](reports/figures/01_accuracy_by_arm.png)
+
+![Paired differences with 95% CIs](reports/figures/08_paired_differences_ci.png)
+
+Reproduce the frozen evaluation:
+
+```bash
+python scripts/run_phase4_full.py --workers 4
+python reports/plots.py
+```
 
 ## Phase 3 layout
 
