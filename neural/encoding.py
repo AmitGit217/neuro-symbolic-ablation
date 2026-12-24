@@ -8,12 +8,33 @@ from benchmark.values import clone_value, freeze_value
 
 VALUE_OFFSET = 450
 N_VALS = 901
-LMAX_OUT = 64
-POS_MAX = 80
+# 8x8 grids encode as [KIND, rows, cols] + 64 cells = 67 tokens.
+LMAX_OUT = 80
+POS_MAX = 96
 KIND_LIST = 1
 KIND_PAIR = 2
 KIND_STRING = 3
 KIND_GRID = 4
+
+
+def infer_dsl(value: Any) -> str:
+    """Infer a DSL family from a value when the caller did not pass one.
+
+    Arithmetic pairs are length-2 integer tuples. List/FSM tasks in this
+    benchmark use lengths of at least 4, so the pair heuristic is unambiguous
+    on the frozen evaluation distributions.
+    """
+    if isinstance(value, str):
+        return "strings"
+    if isinstance(value, (list, tuple)) and value and isinstance(value[0], (list, tuple)):
+        return "grids"
+    if (
+        isinstance(value, tuple)
+        and len(value) == 2
+        and all(isinstance(v, int) and not isinstance(v, bool) for v in value)
+    ):
+        return "arithmetic"
+    return "lists"
 
 
 def infer_kind(value: Any) -> int:
@@ -30,7 +51,7 @@ def infer_kind(value: Any) -> int:
 
 
 def encode_value(value: Any, dsl: str | None = None) -> list[int]:
-    family = dsl or ""
+    family = dsl or infer_dsl(value)
     if family == "strings" or isinstance(value, str):
         text = value if isinstance(value, str) else str(value)
         return [KIND_STRING] + [ord(ch) for ch in text]
