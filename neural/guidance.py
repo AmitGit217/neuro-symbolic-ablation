@@ -18,8 +18,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from benchmark.dsl import BASE_NAMES
+from benchmark.dsl import BASE_NAMES, get_dsl
 from benchmark.types import Example, Task, TaskPublicView
+from benchmark.values import flatten_numbers
 from evaluation.leakage import LeakageError, LeakageGuard
 
 NFEAT_PAIR = 16
@@ -46,9 +47,22 @@ def _stats(values: Sequence[int]) -> list[float]:
     return [float(len(values)), float(arr.mean()), float(arr.std()), float(np.median(arr))]
 
 
-def pair_features(inputs: Sequence[int], outputs: Sequence[int]) -> list[float]:
-    sx = _stats(inputs)
-    sy = _stats(outputs)
+def pair_features(inputs, outputs) -> list[float]:
+    xin = flatten_numbers(inputs)
+    yout = flatten_numbers(outputs)
+    sx = _stats(xin)
+    sy = _stats(yout)
+    try:
+        sorted_flag = float(list(yout) == sorted(yout))
+        rev_sorted = float(list(yout) == sorted(yout, reverse=True))
+        reversed_flag = float(list(yout) == list(xin[::-1]))
+        positive = float(all(v > 0 for v in yout)) if yout else 0.0
+        even = float(all(int(v) % 2 == 0 for v in yout)) if yout else 0.0
+        cx, cy = Counter(xin), Counter(yout)
+        same = float(cx == cy)
+        uniq = len(set(yout)) / max(len(yout), 1)
+    except TypeError:
+        sorted_flag = rev_sorted = reversed_flag = positive = even = same = uniq = 0.0
     feats = [
         sx[0] / 10.0,
         sx[1] / 10.0,
@@ -59,15 +73,14 @@ def pair_features(inputs: Sequence[int], outputs: Sequence[int]) -> list[float]:
         sy[2] / 20.0,
         sy[3] / 20.0,
         sy[0] / max(sx[0], 1.0),
-        float(list(outputs) == sorted(outputs)),
-        float(list(outputs) == sorted(outputs, reverse=True)),
-        float(list(outputs) == list(inputs[::-1])),
-        float(all(v > 0 for v in outputs)) if outputs else 0.0,
-        float(all(v % 2 == 0 for v in outputs)) if outputs else 0.0,
+        sorted_flag,
+        rev_sorted,
+        reversed_flag,
+        positive,
+        even,
+        same,
+        uniq,
     ]
-    cx, cy = Counter(inputs), Counter(outputs)
-    feats.append(float(cx == cy))
-    feats.append(len(set(outputs)) / max(len(outputs), 1))
     if len(feats) != NFEAT_PAIR:
         raise RuntimeError(f"expected {NFEAT_PAIR} pair features, got {len(feats)}")
     return feats
@@ -77,19 +90,19 @@ def support_features(support: Sequence[Example] | Sequence[tuple[list[int], list
     pairs: list[tuple[list[int], list[int]]] = []
     for item in support:
         if isinstance(item, Example):
-            pairs.append((list(item.inputs), list(item.outputs)))
+            pairs.append((item.inputs, item.outputs))
         else:
-            pairs.append((list(item[0]), list(item[1])))
+            pairs.append((item[0], item[1]))
     if not pairs:
         return np.zeros(FEAT_DIM, dtype=np.float32)
     matrix = np.array([pair_features(x, y) for x, y in pairs], dtype=np.float32)
     return np.concatenate([matrix.mean(0), matrix.std(0)]).astype(np.float32)
 
 
-def _base_token(name: str) -> int:
-    if name in BASE_NAMES:
-        return BASE_NAMES.index(name)
-    return START_TOK
+def _base_token(name: str, base_names: Sequence[str] = BASE_NAMES) -> int:
+    if name in base_names:
+        return base_names.index(name)
+    return min(len(base_names), 63)
 
 
 @dataclass(frozen=True)
@@ -121,7 +134,8 @@ class NeuralGuide(nn.Module):
         super().__init__()
         self.hidden = hidden
         self.max_symbols = max_symbols
-        self.emb = nn.Embedding(len(BASE_NAMES) + 1, 12)
+        self.emb = nn.Embedding(64, 12)
+        self.base_names: tuple[str, ...] = BASE_NAMES
         self.net = nn.Sequential(
             nn.Linear(FEAT_DIM + 2 * 12, hidden),
             nn.ReLU(),
@@ -145,6 +159,12 @@ class NeuralGuide(nn.Module):
             "trained": self.trained,
         }
 
+    def bind_dsl(self, dsl_name: str) -> None:
+        self.base_names = get_dsl(dsl_name).primitive_names
+        self.symbol_index = {name: i for i, name in enumerate(self.base_names)}
+        self.expansions = {name: (name,) for name in self.base_names}
+        self._cache.clear()
+
     def sync_library(self, names: Sequence[str], expansions: Sequence[Sequence[str]]) -> None:
         for name, expansion in zip(names, expansions):
             self.expansions[name] = tuple(expansion)
@@ -159,8 +179,9 @@ class NeuralGuide(nn.Module):
         expanded: list[str] = []
         for name in partial_program:
             expanded.extend(self.expansions.get(name, (name,)))
-        p1 = _base_token(expanded[-1]) if expanded else START_TOK
-        p2 = _base_token(expanded[-2]) if len(expanded) >= 2 else START_TOK
+        start = min(len(self.base_names), 63)
+        p1 = _base_token(expanded[-1], self.base_names) if expanded else start
+        p2 = _base_token(expanded[-2], self.base_names) if len(expanded) >= 2 else start
         return p1, p2
 
     def _logits(self, feats: np.ndarray, partial_program: Sequence[str]) -> torch.Tensor:

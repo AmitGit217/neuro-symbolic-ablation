@@ -160,8 +160,11 @@ def run_symbolic_phase2(
     seed_everything(ctx.seed)
     monitor = ResourceMonitor()
     monitor.start()
-    library = Library()
+    dsl_name = ctx.tasks[0].dsl if ctx.tasks else "lists"
+    library = Library(dsl_name=dsl_name)
     guide = NeuralGuide() if use_guidance else None
+    if guide is not None:
+        guide.bind_dsl(dsl_name)
     train_log: list[dict[str, Any]] = []
     daydream_log = DaydreamLog()
     abstraction_log = AbstractionLog()
@@ -172,7 +175,7 @@ def run_symbolic_phase2(
 
     if guide is not None:
         guide.sync_library(library.names, library.expansions)
-        warmup = _warmup_verified_samples(ctx.meta_train, ctx, Library())
+        warmup = _warmup_verified_samples(ctx.meta_train, ctx, Library(dsl_name=dsl_name))
         train_report = train_guide(
             guide,
             warmup,
@@ -285,6 +288,7 @@ def run_symbolic_phase2(
                     max_program_length=min(4, ctx.max_program_length),
                     seed=ctx.seed * 100 + wave,
                     source_wave=wave,
+                    dsl=dsl_name,
                 )
                 batch = generate_daydream_batch(
                     library,

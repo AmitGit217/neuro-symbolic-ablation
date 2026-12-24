@@ -46,7 +46,8 @@ def run_symbolic_arm(
     behavioral_dedup: bool = False,
     guard: LeakageGuard | None = None,
 ) -> tuple[list[dict], Library]:
-    library = Library()
+    dsl_name = tasks[0].dsl if tasks else "lists"
+    library = Library(dsl_name=dsl_name)
     records: list[dict] = []
     views: dict[str, TaskPublicView] = {}
     accepted: list[CandidateProgram] = []

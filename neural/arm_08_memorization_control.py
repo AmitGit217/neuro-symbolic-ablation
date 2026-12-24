@@ -13,10 +13,15 @@ import torch.nn.functional as F
 from benchmark.types import Task
 from evaluation.evaluator import evaluate_predictions
 from evaluation.leakage import LeakageGuard
-
-VALUE_OFFSET = 450
-N_VALS = 901
-LMAX_OUT = 16
+from neural.encoding import (
+    LMAX_OUT,
+    N_VALS,
+    POS_MAX,
+    VALUE_OFFSET,
+    clip_token,
+    decode_value,
+    encode_value,
+)
 
 
 class TaskNet(nn.Module):
@@ -25,7 +30,7 @@ class TaskNet(nn.Module):
     def __init__(self, n_tasks: int, d_model: int = 32, hidden: int = 64, task_dim: int = 32):
         super().__init__()
         self.val = nn.Embedding(N_VALS + 1, d_model)
-        self.pos = nn.Embedding(40, d_model)
+        self.pos = nn.Embedding(POS_MAX, d_model)
         self.temb = nn.Embedding(n_tasks, task_dim)
         self.enc = nn.GRU(d_model, hidden // 2, batch_first=True, bidirectional=True)
         self.dec = nn.GRUCell(d_model + task_dim, hidden)
@@ -54,7 +59,7 @@ class TaskNet(nn.Module):
         ids = torch.full((batch, length), self.PAD, dtype=torch.long)
         for i, query in enumerate(seqs):
             for j, value in enumerate(query):
-                ids[i, j] = value + VALUE_OFFSET
+                ids[i, j] = clip_token(int(value))
         embedded = self.val(ids) + self.pos(torch.arange(length)[None])
         outputs, _ = self.enc(embedded)
         lens = torch.tensor([len(q) for q in seqs])
@@ -79,7 +84,7 @@ class TaskNet(nn.Module):
             if targets is not None:
                 inp = torch.tensor(
                     [
-                        list(reversed(y))[t] + VALUE_OFFSET if t < len(y) else self.EOS
+                        clip_token(list(reversed(y))[t]) if t < len(y) else self.EOS
                         for y in targets
                     ]
                 )
@@ -87,12 +92,12 @@ class TaskNet(nn.Module):
                 inp = logits.argmax(-1)
         return torch.stack(outs, 1)
 
-    def greedy(self, tid: int, queries: Sequence[Sequence[int]]) -> list[list[int]]:
+    def greedy(self, tid: int, queries: Sequence, dsl: str = "lists"):
         self.eval()
         with torch.no_grad():
             logits = self.fwd(
                 torch.full((len(queries),), tid, dtype=torch.long),
-                [list(q) for q in queries],
+                [encode_value(q, dsl) for q in queries],
             )
         preds = []
         for row in logits.argmax(-1).tolist():
@@ -101,7 +106,7 @@ class TaskNet(nn.Module):
                 if tok == self.EOS:
                     break
                 out.append(tok - VALUE_OFFSET)
-            preds.append(out[::-1])
+            preds.append(decode_value(out[::-1], dsl))
         return preds
 
 
@@ -118,12 +123,12 @@ def train_tasknet(model: TaskNet, data, epochs: int, lr: float, seed: int) -> di
             batch = [data[i] for i in order[b0 : b0 + 16]]
             tids = torch.tensor([row[0] for row in batch])
             targets = [row[2] for row in batch]
-            logits = model.fwd(tids, [row[1] for row in batch], targets)
+            logits = model.fwd(tids, [encode_value(row[1]) for row in batch], [encode_value(t) for t in targets])
             packed = []
             for target in targets:
-                rev = list(reversed(target))
+                rev = list(reversed(encode_value(target)))
                 packed.append(
-                    [v + VALUE_OFFSET for v in rev]
+                    [clip_token(v) for v in rev]
                     + [model.EOS]
                     + [-100] * (logits.shape[1] - len(rev) - 1)
                 )
@@ -166,7 +171,7 @@ def run_a8_diagnostic(
     tid = {task.task_id: i for i, task in enumerate(tasks)}
     model = TaskNet(len(tasks), d_model=d_model, hidden=hidden)
     data = [
-        (tid[task.task_id], list(ex.inputs), list(ex.outputs))
+        (tid[task.task_id], ex.inputs, ex.outputs)
         for task in tasks
         for ex in task.support
     ]
@@ -177,10 +182,10 @@ def run_a8_diagnostic(
     train_compute = train_tasknet(model, data, epochs=epochs, lr=lr, seed=seed)
     records = []
     for task in tasks:
-        pred_id = model.greedy(tid[task.task_id], [list(ex.inputs) for ex in task.id_test])
-        pred_ood = model.greedy(tid[task.task_id], [list(ex.inputs) for ex in task.ood_test])
+        pred_id = model.greedy(tid[task.task_id], [ex.inputs for ex in task.id_test], dsl=task.dsl)
+        pred_ood = model.greedy(tid[task.task_id], [ex.inputs for ex in task.ood_test], dsl=task.dsl)
         pred_support = model.greedy(
-            tid[task.task_id], [list(ex.inputs) for ex in task.support]
+            tid[task.task_id], [ex.inputs for ex in task.support], dsl=task.dsl
         )
         id_metrics = evaluate_predictions(pred_id, task.id_test)
         ood_metrics = evaluate_predictions(pred_ood, task.ood_test)

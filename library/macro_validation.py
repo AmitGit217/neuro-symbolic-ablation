@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 from benchmark.types import Example, TaskPublicView
+from benchmark.values import values_equal
 from evaluation.leakage import LeakageGuard
 from library.library import Library
 
@@ -28,8 +29,8 @@ class ValidationResult:
 
 def _exact(library: Library, program: Sequence[int], examples: Sequence[Example]) -> bool:
     for example in examples:
-        pred = library.run(program, list(example.inputs))
-        if list(pred) != list(example.outputs):
+        pred = library.run(program, example.inputs)
+        if not values_equal(pred, example.outputs):
             return False
     return True
 

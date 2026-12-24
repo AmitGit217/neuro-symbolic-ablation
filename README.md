@@ -9,7 +9,7 @@ This repository currently contains:
 1. **v1.0**, preserved unchanged under [`v1/`](v1/).
 2. **v2.0 Phase 0 + Phase 1**: methodology audit, corrected documentation, and a modular benchmark foundation with anti-leakage tests.
 
-Phase 2 implements the controlled A0–A8 ablation, paired statistics, and a labeled pilot on the original list DSL. The full Phase 4 nine-arm evaluation has not been run.
+Phase 2 implements the controlled A0–A8 ablation, paired statistics, and a labeled pilot on the original list DSL. Phase 3 expands the frozen benchmark to five DSL families, depths 1–8, seven structural generalization conditions, and 20 evaluation seeds. The full Phase 4 nine-arm evaluation has not been run.
 
 ## v1.0 historical record (corrected)
 
@@ -69,6 +69,24 @@ Pre-registered hypotheses H1–H6 are listed in the v2.0 specification. A hypoth
 | A8 | Task-id neural model | Memorization diagnostic only |
 
 A8 is reported separately. It is not a few-shot generalization baseline.
+
+## Phase 3 layout
+
+```text
+benchmark/dsl/                 shared DSL interface and five families
+benchmark/generators/          depth 1–8 generators and condition samplers
+benchmark/splits/              four task splits plus condition tags
+benchmark/dataset_builder.py   5 DSLs × 20 seeds × 100 tasks = 10,000 eval instances
+configs/benchmark_v2_full.yaml frozen Phase 3 scale
+scripts/verify_phase3_benchmark.py
+docs/BENCHMARK-v2-DISTRIBUTIONS.md
+```
+
+Verify the frozen 10,000-task evaluation set:
+
+```bash
+python scripts/verify_phase3_benchmark.py
+```
 
 ## Phase 2 layout
 

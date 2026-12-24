@@ -18,10 +18,15 @@ import torch.nn.functional as F
 from benchmark.types import Example, Task, TaskPublicView
 from evaluation.evaluator import evaluate_predictions
 from evaluation.leakage import LeakageGuard
-
-VALUE_OFFSET = 450
-N_VALS = 901
-LMAX_OUT = 16
+from neural.encoding import (
+    LMAX_OUT,
+    N_VALS,
+    POS_MAX,
+    VALUE_OFFSET,
+    clip_token,
+    decode_value,
+    encode_value,
+)
 
 
 class SupportConditionedTransducer(nn.Module):
@@ -30,7 +35,7 @@ class SupportConditionedTransducer(nn.Module):
     def __init__(self, d_model: int = 32, hidden: int = 64):
         super().__init__()
         self.val_emb = nn.Embedding(N_VALS + 1, d_model)
-        self.pos_emb = nn.Embedding(40, d_model)
+        self.pos_emb = nn.Embedding(POS_MAX, d_model)
         self.enc = nn.GRU(d_model, hidden // 2, batch_first=True, bidirectional=True)
         self.pair = nn.Sequential(
             nn.Linear(4 * hidden + 2, hidden), nn.ReLU(), nn.Linear(hidden, hidden)
@@ -65,7 +70,7 @@ class SupportConditionedTransducer(nn.Module):
         for i, seq in enumerate(seqs):
             lens.append(max(len(seq), 1))
             for j, value in enumerate(seq):
-                ids[i, j] = int(value) + VALUE_OFFSET
+                ids[i, j] = clip_token(int(value))
         pos = torch.arange(length)[None].expand(batch, length)
         return self.val_emb(ids) + self.pos_emb(pos), torch.tensor(lens)
 
@@ -80,9 +85,10 @@ class SupportConditionedTransducer(nn.Module):
         pairs = []
         for item in support:
             if isinstance(item, Example):
-                pairs.append((list(item.inputs), list(item.outputs)))
+                dsl = getattr(item, "dsl", None)
+                pairs.append((encode_value(item.inputs, dsl), encode_value(item.outputs, dsl)))
             else:
-                pairs.append((list(item[0]), list(item[1])))
+                pairs.append((encode_value(item[0]), encode_value(item[1])))
         xs = [x for x, _ in pairs]
         ys = [y for _, y in pairs]
         _, _, mx = self.encode(self.enc, [list(reversed(x)) for x in xs])
@@ -112,7 +118,7 @@ class SupportConditionedTransducer(nn.Module):
                 nxt = []
                 for target in targets:
                     rev = list(reversed(target))
-                    nxt.append(rev[t] + VALUE_OFFSET if t < len(rev) else self.EOS)
+                    nxt.append(clip_token(rev[t]) if t < len(rev) else self.EOS)
                 inp = torch.tensor(nxt)
             else:
                 inp = logits.argmax(-1)
@@ -127,15 +133,29 @@ class SupportConditionedTransducer(nn.Module):
         self.eval()
         with torch.no_grad():
             context = self.task_context(support).expand(len(queries), -1)
-            logits = self.forward_batch(context, [list(q) for q in queries], None)
+            encoded_queries = [encode_value(q) for q in queries]
+            logits = self.forward_batch(context, encoded_queries, None)
         preds = []
+        dsl = None
+        if support:
+            first = support[0]
+            sample = first.inputs if isinstance(first, Example) else first[0]
+            if isinstance(sample, str):
+                dsl = "strings"
+            elif isinstance(sample, (list, tuple)) and sample and isinstance(sample[0], (list, tuple)):
+                dsl = "grids"
+            elif isinstance(sample, tuple) and len(sample) == 2 and all(isinstance(v, int) for v in sample):
+                dsl = "arithmetic"
+            else:
+                dsl = "lists"
         for row in logits.argmax(-1).tolist():
             out = []
             for tok in row:
                 if tok == self.EOS:
                     break
                 out.append(tok - VALUE_OFFSET)
-            preds.append(list(reversed(out)))
+            decoded_tokens = list(reversed(out))
+            preds.append(decode_value(decoded_tokens, dsl or "lists"))
         return preds
 
 
@@ -157,11 +177,16 @@ def _loo_instances(tasks: Sequence[Task], rng: random.Random, augment: int = 4):
         for k in range(len(support)):
             held = support[k]
             others = [support[j] for j in range(len(support)) if j != k]
-            instances.append((others, list(held.inputs), list(held.outputs)))
+            dsl = getattr(task, "dsl", "lists")
+            instances.append(
+                (others, encode_value(held.inputs, dsl), encode_value(held.outputs, dsl))
+            )
             for _ in range(max(0, augment // 4)):
                 shuffled = list(others)
                 rng.shuffle(shuffled)
-                instances.append((shuffled, list(held.inputs), list(held.outputs)))
+                instances.append(
+                    (shuffled, encode_value(held.inputs, dsl), encode_value(held.outputs, dsl))
+                )
     return instances
 
 
@@ -208,7 +233,7 @@ def train_transducer(
             for _, _, target in batch:
                 rev = list(reversed(target))
                 packed.append(
-                    [v + VALUE_OFFSET for v in rev]
+                    [clip_token(v) for v in rev]
                     + [model.EOS]
                     + [-100] * (logits.shape[1] - len(rev) - 1)
                 )
@@ -243,8 +268,8 @@ def evaluate_transducer_on_tasks(
         view = task.public_view()
         if guard is not None:
             guard.assert_examples_allowed(view.support, context="a4_infer.support")
-        queries_id = [list(ex.inputs) for ex in task.id_test]
-        queries_ood = [list(ex.inputs) for ex in task.ood_test]
+        queries_id = [ex.inputs for ex in task.id_test]
+        queries_ood = [ex.inputs for ex in task.ood_test]
         pred_id = model.predict(view.support, queries_id)
         pred_ood = model.predict(view.support, queries_ood)
         neural_evals += len(queries_id) + len(queries_ood)

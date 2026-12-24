@@ -2,19 +2,22 @@
 
 from __future__ import annotations
 
-from typing import Sequence
+from typing import Any, Sequence
 
 from benchmark.types import Example
+from benchmark.values import flatten_numbers, values_equal
 from library.library import Library
 
 
-def example_exact(pred: Sequence[int], true: Sequence[int]) -> bool:
-    return list(pred) == list(true)
+def example_exact(pred: Any, true: Any) -> bool:
+    return values_equal(pred, true)
 
 
-def element_accuracy(pred: Sequence[int], true: Sequence[int]) -> float:
-    n = max(len(pred), len(true), 1)
-    matched = sum(1 for i in range(min(len(pred), len(true))) if pred[i] == true[i])
+def element_accuracy(pred: Any, true: Any) -> float:
+    a = flatten_numbers(pred)
+    b = flatten_numbers(true)
+    n = max(len(a), len(b), 1)
+    matched = sum(1 for i in range(min(len(a), len(b))) if a[i] == b[i])
     return matched / n
 
 
@@ -32,9 +35,9 @@ def evaluate_program(
     elements: list[float] = []
     for example in examples:
         try:
-            pred = library.run(program, list(example.inputs))
+            pred = library.run(program, example.inputs)
         except Exception:
-            pred = []
+            pred = None
         exacts.append(int(example_exact(pred, example.outputs)))
         elements.append(element_accuracy(pred, example.outputs))
     n = max(len(examples), 1)
@@ -47,7 +50,7 @@ def evaluate_program(
 
 
 def evaluate_predictions(
-    predictions: Sequence[Sequence[int]], examples: Sequence[Example]
+    predictions: Sequence[Any], examples: Sequence[Example]
 ) -> dict:
     exacts: list[int] = []
     elements: list[float] = []

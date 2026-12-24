@@ -7,9 +7,10 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from typing import Any, Sequence
 
-from benchmark.dsl import BASE_NAMES
+from benchmark.dsl import get_dsl
 from benchmark.interpreter import run_base
-from benchmark.types import Example, freeze_list
+from benchmark.types import Example
+from benchmark.values import freeze_value
 from evaluation.leakage import LeakageGuard
 from library.library import Library
 from neural.guidance import NeuralGuide, VerifiedGuideSample, train_guide
@@ -40,6 +41,7 @@ class DaydreamGenerationParams:
     support_value_range: int = 5
     value_cap: int = 400
     source_wave: int = 0
+    dsl: str = "lists"
 
 
 @dataclass
@@ -60,7 +62,7 @@ class DaydreamRecord:
         payload["library_components"] = list(self.library_components)
         payload["expansion"] = list(self.expansion)
         payload["support"] = [
-            {"inputs": list(ex.inputs), "outputs": list(ex.outputs)} for ex in self.support
+            {"inputs": ex.inputs, "outputs": ex.outputs} for ex in self.support
         ]
         return payload
 
@@ -86,10 +88,9 @@ class DaydreamBatch:
         }
 
 
-def _sample_inputs(rng: random.Random, params: DaydreamGenerationParams) -> list[int]:
-    length = rng.randint(*params.support_length)
-    radius = params.support_value_range
-    return [rng.randint(-radius, radius) for _ in range(length)]
+def _sample_inputs(rng: random.Random, params: DaydreamGenerationParams):
+    dsl = get_dsl(params.dsl)
+    return dsl.sample_input(rng, params.support_length, params.support_value_range)
 
 
 def _examples_for_program(
@@ -100,24 +101,28 @@ def _examples_for_program(
 ) -> tuple[Example, ...] | None:
     examples: list[Example] = []
     tries = 0
-    seen: set[tuple[int, ...]] = set()
+    seen: set = set()
     while len(examples) < params.n_examples and tries < params.n_examples * 40:
         tries += 1
         xs = _sample_inputs(rng, params)
-        key = tuple(xs)
+        dsl = get_dsl(params.dsl)
+        key = freeze_value(xs)
         if key in seen:
             continue
-        ys = run_base(expansion, list(xs))
-        if len(ys) == 0 or any(abs(v) > params.value_cap for v in ys):
+        try:
+            ys = run_base(expansion, xs, dsl_name=params.dsl)
+        except Exception:
             continue
-        example = Example(freeze_list(xs), freeze_list(ys))
+        if not dsl.is_acceptable_output(ys):
+            continue
+        example = Example(dsl.freeze(xs), dsl.freeze(ys))
         if guard is not None and guard.detect([example], context="daydream.synthetic_example"):
             continue
         seen.add(key)
         examples.append(example)
     if len(examples) < params.n_examples:
         return None
-    if all(list(ex.inputs) == list(ex.outputs) for ex in examples):
+    if all(freeze_value(ex.inputs) == freeze_value(ex.outputs) for ex in examples):
         return None
     return tuple(examples)
 
@@ -137,12 +142,17 @@ def _choose_library_program(
 
 
 def _choose_random_program(
-    rng: random.Random, max_len: int, depth: int | None = None
+    rng: random.Random, max_len: int, depth: int | None = None, dsl_name: str = "lists"
 ) -> tuple[tuple[str, ...], tuple[str, ...]]:
     length = depth if depth is not None else rng.randint(1, max_len)
     length = max(1, min(length, max_len))
-    names = tuple(BASE_NAMES[rng.randrange(len(BASE_NAMES))] for _ in range(length))
+    names_src = library_base_names(dsl_name)
+    names = tuple(names_src[rng.randrange(len(names_src))] for _ in range(length))
     return names, names
+
+
+def library_base_names(dsl_name: str | None) -> tuple[str, ...]:
+    return get_dsl(dsl_name or "lists").primitive_names
 
 
 def diversity_metrics(records: Sequence[DaydreamRecord]) -> dict[str, Any]:
@@ -194,7 +204,9 @@ def generate_daydream_batch(
         if params.mode == "difficulty_controlled" and depths:
             target_depth = depths[rng.randrange(len(depths))]
         if params.mode == "random":
-            names, expansion = _choose_random_program(rng, params.max_program_length, target_depth)
+            names, expansion = _choose_random_program(
+                rng, params.max_program_length, target_depth, dsl_name=params.dsl
+            )
         else:
             names, expansion = _choose_library_program(
                 library, rng, params.max_program_length, target_depth

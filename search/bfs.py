@@ -3,18 +3,19 @@
 from __future__ import annotations
 
 import time
-from typing import Sequence
+from typing import Any, Sequence
 
 from benchmark.types import Example, TaskPublicView
+from benchmark.values import clone_value, values_equal
 from evaluation.leakage import LeakageGuard
 from library.library import Library
 from search.deduplication import Deduper
 from search.search_trace import SearchTrace
 
 
-def _support_io(support: Sequence[Example]) -> tuple[list[list[int]], list[list[int]]]:
-    inputs = [list(ex.inputs) for ex in support]
-    targets = [list(ex.outputs) for ex in support]
+def _support_io(support: Sequence[Example]) -> tuple[list[Any], list[Any]]:
+    inputs = [clone_value(ex.inputs) for ex in support]
+    targets = [clone_value(ex.outputs) for ex in support]
     return inputs, targets
 
 
@@ -35,13 +36,13 @@ def search_bfs(
     n_symbols = len(library.names)
     trace = SearchTrace(task_id=view.task_id, arm=arm, seed=view.seed)
     ops0 = library.stats.primitive_ops
-    frontier: list[tuple[tuple[int, ...], list[list[int]]]] = [
-        ((), [list(x) for x in inputs])
+    frontier: list[tuple[tuple[int, ...], list[Any]]] = [
+        ((), [clone_value(x) for x in inputs])
     ]
     found: tuple[int, ...] | None = None
     unique = 1
     for _depth in range(1, max_program_length + 1):
-        next_frontier: list[tuple[tuple[int, ...], list[list[int]]]] = []
+        next_frontier: list[tuple[tuple[int, ...], list[Any]]] = []
         for prog, outs in frontier:
             for symbol in range(n_symbols):
                 if trace.candidate_evaluations >= budget:
@@ -60,10 +61,10 @@ def search_bfs(
                         }
                     )
                     continue
-                child_outs = [library.run_symbol(symbol, list(o)) for o in outs]
+                child_outs = [library.run_symbol(symbol, clone_value(o)) for o in outs]
                 trace.candidate_evaluations += 1
                 unique += 1
-                exact = all(list(a) == list(b) for a, b in zip(child_outs, targets))
+                exact = all(values_equal(a, b) for a, b in zip(child_outs, targets))
                 trace.log(
                     {
                         "event": "evaluate",

@@ -12,8 +12,10 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from typing import Sequence
 
+from benchmark.dsl import get_dsl
 from benchmark.interpreter import run_base
 from benchmark.types import TaskPublicView
+from benchmark.values import flatten_numbers
 from evaluation.leakage import LeakageGuard
 from library.library import Library
 from library.macro_validation import CandidateProgram, validate_candidate
@@ -68,13 +70,15 @@ def _subsequences(program: Sequence[str], min_len: int, max_len: int) -> list[tu
     return found
 
 
-def _probe_defined(expansion: Sequence[str], value_cap: int = 400) -> bool:
-    for probe in default_probes():
+def _probe_defined(expansion: Sequence[str], value_cap: int = 400, dsl_name: str = "lists") -> bool:
+    dsl = get_dsl(dsl_name)
+    for probe in default_probes(dsl_name):
         try:
-            out = run_base(expansion, list(probe))
+            out = run_base(expansion, probe, dsl_name=dsl_name)
         except Exception:
             return False
-        if any(abs(v) > value_cap * 4 for v in out):
+        nums = flatten_numbers(out)
+        if any(abs(v) > max(value_cap, dsl.value_cap) * 4 for v in nums):
             return False
     return True
 
@@ -157,11 +161,11 @@ def discover_abstractions(
         if frag in existing:
             rejected.append({"expansion": list(frag), "reason": "already_in_library"})
             continue
-        if not _probe_defined(frag):
-            probe_executions += len(default_probes())
+        if not _probe_defined(frag, dsl_name=library.dsl_name):
+            probe_executions += len(default_probes(library.dsl_name))
             rejected.append({"expansion": list(frag), "reason": "failed_probe_execution"})
             continue
-        probe_executions += len(default_probes())
+        probe_executions += len(default_probes(library.dsl_name))
 
         independently_validated = True
         reason = "accepted"

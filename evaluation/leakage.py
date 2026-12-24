@@ -10,24 +10,27 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable, Sequence
 
 from benchmark.types import Example, Task, TaskPublicView
+from benchmark.values import freeze_value, jsonable
 
 
 class LeakageError(RuntimeError):
     """Raised when forbidden evaluation examples enter a non-evaluation path."""
 
 
-def _fingerprint(example: Example) -> tuple[tuple[int, ...], tuple[int, ...]]:
-    return example.inputs, example.outputs
+def _fingerprint(example: Example) -> tuple[Any, Any]:
+    return freeze_value(example.inputs), freeze_value(example.outputs)
 
 
 def _coerce_example(item: Any) -> Example | None:
     if isinstance(item, Example):
-        return item
+        return Example(freeze_value(item.inputs), freeze_value(item.outputs))
     if isinstance(item, (list, tuple)) and len(item) == 2:
         left, right = item
+        if isinstance(left, str) and isinstance(right, str):
+            return Example(left, right)
         if isinstance(left, (list, tuple)) and isinstance(right, (list, tuple)):
             try:
-                return Example(tuple(int(v) for v in left), tuple(int(v) for v in right))
+                return Example(freeze_value(left), freeze_value(right))
             except (TypeError, ValueError):
                 return None
     return None
@@ -35,8 +38,8 @@ def _coerce_example(item: Any) -> Example | None:
 
 @dataclass
 class LeakageGuard:
-    forbidden: set[tuple[tuple[int, ...], tuple[int, ...]]] = field(default_factory=set)
-    forbidden_inputs: set[tuple[int, ...]] = field(default_factory=set)
+    forbidden: set[tuple[Any, Any]] = field(default_factory=set)
+    forbidden_inputs: set[Any] = field(default_factory=set)
     events: list[dict[str, Any]] = field(default_factory=list)
     enabled: bool = True
 
@@ -44,12 +47,12 @@ class LeakageGuard:
         for task in tasks:
             for example in task.id_test + task.ood_test:
                 self.forbidden.add(_fingerprint(example))
-                self.forbidden_inputs.add(example.inputs)
+                self.forbidden_inputs.add(freeze_value(example.inputs))
 
     def register_examples(self, examples: Iterable[Example]) -> None:
         for example in examples:
             self.forbidden.add(_fingerprint(example))
-            self.forbidden_inputs.add(example.inputs)
+            self.forbidden_inputs.add(freeze_value(example.inputs))
 
     def detect(self, examples: Iterable[Any], context: str) -> list[dict[str, Any]]:
         hits: list[dict[str, Any]] = []
@@ -58,12 +61,13 @@ class LeakageGuard:
             if example is None:
                 continue
             fp = _fingerprint(example)
-            if fp in self.forbidden or example.inputs in self.forbidden_inputs:
+            frozen_in = freeze_value(example.inputs)
+            if fp in self.forbidden or frozen_in in self.forbidden_inputs:
                 hits.append(
                     {
                         "context": context,
-                        "inputs": list(example.inputs),
-                        "outputs": list(example.outputs),
+                        "inputs": jsonable(example.inputs),
+                        "outputs": jsonable(example.outputs),
                     }
                 )
         return hits

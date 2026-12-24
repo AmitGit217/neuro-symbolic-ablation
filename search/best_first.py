@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Protocol, Sequence
 
 from benchmark.types import Example, TaskPublicView
+from benchmark.values import clone_value, values_equal
 from evaluation.leakage import LeakageGuard
 from library.library import Library
 from search.deduplication import Deduper
@@ -81,8 +82,8 @@ def search_best_first(
         )
 
     t0 = time.perf_counter()
-    targets = [list(ex.outputs) for ex in view.support]
-    support_inputs = [list(ex.inputs) for ex in view.support]
+    targets = [clone_value(ex.outputs) for ex in view.support]
+    support_inputs = [clone_value(ex.inputs) for ex in view.support]
     n_symbols = len(library.names)
     trace = SearchTrace(task_id=view.task_id, arm=arm, seed=view.seed)
     ops0 = library.stats.primitive_ops
@@ -94,9 +95,9 @@ def search_best_first(
     def score_outputs(outs: Sequence[Sequence[int]]) -> float:
         if objective == "exact_match":
             return exact_match_score(outs, targets)
-        return partial_score(outs, targets, weights)
+        return partial_score(outs, targets, weights, dsl=getattr(view, "dsl", "lists"))
 
-    def consider(prefix: tuple[int, ...], parent_outs: list[list[int]]) -> tuple[int, ...] | None:
+    def consider(prefix: tuple[int, ...], parent_outs: list) -> tuple[int, ...] | None:
         nonlocal found, unique
         for symbol in range(n_symbols):
             if trace.candidate_evaluations >= budget:
@@ -110,10 +111,10 @@ def search_best_first(
                     }
                 )
                 continue
-            child_outs = [library.run_symbol(symbol, list(o)) for o in parent_outs]
+            child_outs = [library.run_symbol(symbol, clone_value(o)) for o in parent_outs]
             trace.candidate_evaluations += 1
             unique += 1
-            exact = all(list(a) == list(b) for a, b in zip(child_outs, targets))
+            exact = all(values_equal(a, b) for a, b in zip(child_outs, targets))
             child_score = score_outputs(child_outs)
             guide_score = 0.0
             if guidance is not None:
@@ -160,7 +161,7 @@ def search_best_first(
                 )
         return None
 
-    hit = consider((), [list(x) for x in support_inputs])
+    hit = consider((), [clone_value(x) for x in support_inputs])
     if hit is not None:
         found = hit
     while found is None and heap and trace.candidate_evaluations < budget:
