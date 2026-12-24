@@ -42,6 +42,7 @@ class SearchTrace:
     primitive_ops: int = 0
     dedup_compute: int = 0
     expanded_program: list[str] | None = None
+    neural_evals: int = 0
 
     def log(self, event: dict[str, Any]) -> None:
         self.events.append(event)

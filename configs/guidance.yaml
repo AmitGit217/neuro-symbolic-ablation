@@ -1,0 +1,12 @@
+# Frozen A5/A6 guidance combination weights.
+# Tuned on development seeds 100-104 only. Do not retune on evaluation seeds.
+schema_version: 1
+frozen: true
+tuned_on: development
+development_seeds: [100, 101, 102, 103, 104]
+partial_credit_weight: 1.0
+complexity_weight: 0.2
+guidance_weight: 0.4
+depth_penalty_equivalent: 0.2
+selection_id_exact_rate: 0.7375
+selection_rule: max_id_exact_then_ood_then_fewer_candidate_evaluations

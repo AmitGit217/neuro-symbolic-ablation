@@ -1,0 +1,19 @@
+# PILOT — NOT FINAL BENCHMARK
+# Small Phase 2 end-to-end run. Do not treat these settings as the Phase 4 protocol.
+schema_version: 1
+label: PILOT — NOT FINAL BENCHMARK
+evaluation_seeds: [0, 1, 2, 3, 4]
+development_seeds: [100, 101, 102, 103, 104]
+meta_train_seeds: [200]
+counts_by_depth: {1: 8, 2: 8, 3: 8, 4: 8}
+max_hidden_depth: 4
+candidate_evaluations: 400
+max_program_length: 6
+neural_epochs: 3
+neural_lr: 0.003
+guide_epochs: 2
+guide_lr: 0.003
+daydream_programs: 8
+bootstrap_samples: 1000
+tune_candidate_evaluations: 200
+tune_counts_by_depth: {1: 4, 2: 4, 3: 4, 4: 4}

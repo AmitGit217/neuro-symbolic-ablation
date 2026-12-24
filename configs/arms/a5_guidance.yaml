@@ -2,11 +2,16 @@ schema_version: 1
 arm_id: A5
 name: A3 + neural guidance
 family: hybrid
-status: reserved_for_phase_2
+status: implemented_phase_2
 search:
   algorithm: best_first
   objective: partial_credit
+  primitive_order: uniform_declaration
+  tie_break: score_then_length_then_lexicographic_then_insertion
+  depth_penalty: 0.2
   deduplicate: true
+  syntactic_dedup: true
+  behavioral_dedup: true
   use_library: true
   require_macro_validation: true
 partial_credit:
@@ -15,3 +20,16 @@ partial_credit:
   positional_weight: 0.40
   jaccard_weight: 0.35
   frozen: true
+guidance:
+  enabled: true
+  train_on: independently_validated_previous_waves
+  score_interface: score_expansion
+  partial_credit_weight: 1.0
+  complexity_weight: 0.2
+  guidance_weight: 0.4
+  frozen: true
+  tuned_on: development
+library:
+  validation_enabled: true
+  max_macros: 9
+  top_k: 3

@@ -1,0 +1,554 @@
+{
+  "ablation_metrics": {
+    "A2_support_only": {
+      "candidate_evaluations_mean": 137.475,
+      "duplicates_removed_mean": 0.0,
+      "evals_per_solved_mean": 75.144,
+      "id_exact_rate": 0.78125,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.775,
+      "support_exact_rate": 0.8125,
+      "validation_exact_rate": 0.775
+    },
+    "A2_validated": {
+      "candidate_evaluations_mean": 137.475,
+      "duplicates_removed_mean": 0.0,
+      "evals_per_solved_mean": 75.144,
+      "id_exact_rate": 0.78125,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.775,
+      "support_exact_rate": 0.8125,
+      "validation_exact_rate": 0.775
+    },
+    "A3_dedup_behavioral": {
+      "candidate_evaluations_mean": 121.0375,
+      "duplicates_removed_mean": 37.3875,
+      "evals_per_solved_mean": 70.24615384615385,
+      "id_exact_rate": 0.8125,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.80625,
+      "support_exact_rate": 0.85625,
+      "validation_exact_rate": 0.80625
+    },
+    "A3_dedup_none": {
+      "candidate_evaluations_mean": 137.475,
+      "duplicates_removed_mean": 0.0,
+      "evals_per_solved_mean": 75.144,
+      "id_exact_rate": 0.78125,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.775,
+      "support_exact_rate": 0.8125,
+      "validation_exact_rate": 0.775
+    },
+    "A3_dedup_syntactic": {
+      "candidate_evaluations_mean": 137.4375,
+      "duplicates_removed_mean": 0.15,
+      "evals_per_solved_mean": 75.096,
+      "id_exact_rate": 0.78125,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.775,
+      "support_exact_rate": 0.8125,
+      "validation_exact_rate": 0.775
+    }
+  },
+  "arm_metrics": {
+    "A0": {
+      "candidate_evaluations_mean": 229.7875,
+      "duplicates_removed_mean": 0.0,
+      "evals_per_solved_mean": 77.58536585365853,
+      "id_exact_rate": 0.5125,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.50625,
+      "support_exact_rate": 0.5375,
+      "validation_exact_rate": 0.50625
+    },
+    "A1": {
+      "candidate_evaluations_mean": 135.99375,
+      "duplicates_removed_mean": 0.0,
+      "evals_per_solved_mean": 76.13492063492063,
+      "id_exact_rate": 0.7875,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.78125,
+      "support_exact_rate": 0.81875,
+      "validation_exact_rate": 0.78125
+    },
+    "A2": {
+      "candidate_evaluations_mean": 137.475,
+      "duplicates_removed_mean": 0.0,
+      "evals_per_solved_mean": 75.144,
+      "id_exact_rate": 0.78125,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.775,
+      "support_exact_rate": 0.8125,
+      "validation_exact_rate": 0.775
+    },
+    "A3": {
+      "candidate_evaluations_mean": 121.0375,
+      "duplicates_removed_mean": 37.3875,
+      "evals_per_solved_mean": 70.24615384615385,
+      "id_exact_rate": 0.8125,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.80625,
+      "support_exact_rate": 0.85625,
+      "validation_exact_rate": 0.80625
+    },
+    "A4": {
+      "candidate_evaluations_mean": 0.0,
+      "duplicates_removed_mean": 0.0,
+      "evals_per_solved_mean": null,
+      "id_exact_rate": 0.0,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.0,
+      "support_exact_rate": 0.0,
+      "validation_exact_rate": 0.0
+    },
+    "A5": {
+      "candidate_evaluations_mean": 121.5375,
+      "duplicates_removed_mean": 37.39375,
+      "evals_per_solved_mean": 65.65625,
+      "id_exact_rate": 0.8,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.79375,
+      "support_exact_rate": 0.8375,
+      "validation_exact_rate": 0.79375
+    },
+    "A6": {
+      "candidate_evaluations_mean": 121.5375,
+      "duplicates_removed_mean": 36.35,
+      "evals_per_solved_mean": 72.83969465648855,
+      "id_exact_rate": 0.81875,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.8125,
+      "support_exact_rate": 0.85625,
+      "validation_exact_rate": 0.8125
+    },
+    "A7": {
+      "candidate_evaluations_mean": 120.725,
+      "duplicates_removed_mean": 37.86875,
+      "evals_per_solved_mean": 66.89147286821705,
+      "id_exact_rate": 0.80625,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.8,
+      "support_exact_rate": 0.84375,
+      "validation_exact_rate": 0.8
+    },
+    "A8": {
+      "candidate_evaluations_mean": 0.0,
+      "duplicates_removed_mean": 0.0,
+      "evals_per_solved_mean": null,
+      "id_exact_rate": 0.0,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.0,
+      "support_exact_rate": 0.0,
+      "validation_exact_rate": 0.0
+    }
+  },
+  "candidate_evaluations": 400,
+  "dataset_hash": "f245ff4f45fad40ae67d42fea9723c863a8cfe3b1de0d2470f7b5af17bf06771",
+  "daydream_controls": {
+    "A5_no_daydream": {
+      "candidate_evaluations_mean": 121.5375,
+      "duplicates_removed_mean": 37.39375,
+      "evals_per_solved_mean": 65.65625,
+      "id_exact_rate": 0.8,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.79375,
+      "support_exact_rate": 0.8375,
+      "validation_exact_rate": 0.79375
+    },
+    "A6_difficulty_controlled": {
+      "candidate_evaluations_mean": 121.025,
+      "duplicates_removed_mean": 36.05625,
+      "evals_per_solved_mean": 69.91538461538461,
+      "id_exact_rate": 0.8125,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.80625,
+      "support_exact_rate": 0.85,
+      "validation_exact_rate": 0.80625
+    },
+    "A6_library": {
+      "candidate_evaluations_mean": 121.5375,
+      "duplicates_removed_mean": 36.35,
+      "evals_per_solved_mean": 72.83969465648855,
+      "id_exact_rate": 0.81875,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.8125,
+      "support_exact_rate": 0.85625,
+      "validation_exact_rate": 0.8125
+    },
+    "A6_random": {
+      "candidate_evaluations_mean": 121.85625,
+      "duplicates_removed_mean": 36.325,
+      "evals_per_solved_mean": 73.0381679389313,
+      "id_exact_rate": 0.81875,
+      "n_tasks": 160,
+      "ood_exact_rate": 0.8125,
+      "support_exact_rate": 0.85625,
+      "validation_exact_rate": 0.8125
+    }
+  },
+  "development_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "evaluation_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "full_budget_candidate_evaluations": 2000,
+  "guidance_weights": {
+    "complexity": 0.2,
+    "guidance": 0.4,
+    "partial_credit": 1.0
+  },
+  "label": "PILOT \u2014 NOT FINAL BENCHMARK",
+  "metadata": {
+    "config_hash": "d2adda53a8efeaaf63d57765dd7d3f139e2065c2fbdf1839b1bdeeb64c827d29",
+    "dataset_hash": "f245ff4f45fad40ae67d42fea9723c863a8cfe3b1de0d2470f7b5af17bf06771",
+    "dependencies": {
+      "PyYAML": "6.0.1",
+      "numpy": "1.26.4",
+      "psutil": "7.2.2",
+      "pytest": "9.2.0",
+      "torch": "2.16.0"
+    },
+    "git_commit": "3e45cfe8fcb0bbdc825e136050c346c8f810f587",
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "python_version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+  },
+  "not_final_benchmark": true,
+  "note": "A4 is the neural baseline. A8 is a memorization diagnostic reported separately.",
+  "phase": 2,
+  "primary_comparisons": [
+    {
+      "ci95_high": 0.32515624999999987,
+      "ci95_low": 0.225,
+      "cohens_dz": 4.059137315327095,
+      "control": "A0",
+      "control_mean": 0.5125,
+      "mean_difference": 0.275,
+      "metric": "id_exact",
+      "n_seeds": 5,
+      "n_tasks": 160,
+      "p_holm": 0.005994005994005994,
+      "p_value": 0.000999000999000999,
+      "std_difference": 0.06774838558962125,
+      "treatment": "A1",
+      "treatment_mean": 0.7875
+    },
+    {
+      "ci95_high": 0.0,
+      "ci95_low": -0.01875,
+      "cohens_dz": -0.44721359549995787,
+      "control": "A1",
+      "control_mean": 0.7875,
+      "mean_difference": -0.00625,
+      "metric": "id_exact",
+      "n_seeds": 5,
+      "n_tasks": 160,
+      "p_holm": 1.0,
+      "p_value": 0.656,
+      "std_difference": 0.013975424859373689,
+      "treatment": "A2",
+      "treatment_mean": 0.78125
+    },
+    {
+      "ci95_high": 0.0625,
+      "ci95_low": 0.00625,
+      "cohens_dz": 0.8164965809277261,
+      "control": "A2",
+      "control_mean": 0.78125,
+      "mean_difference": 0.03125,
+      "metric": "id_exact",
+      "n_seeds": 5,
+      "n_tasks": 160,
+      "p_holm": 0.096,
+      "p_value": 0.024,
+      "std_difference": 0.038273277230987154,
+      "treatment": "A3",
+      "treatment_mean": 0.8125
+    },
+    {
+      "ci95_high": 0.0,
+      "ci95_low": -0.025,
+      "cohens_dz": -0.7302967433402214,
+      "control": "A3",
+      "control_mean": 0.8125,
+      "mean_difference": -0.0125,
+      "metric": "id_exact",
+      "n_seeds": 5,
+      "n_tasks": 160,
+      "p_holm": 0.41400000000000003,
+      "p_value": 0.138,
+      "std_difference": 0.017116329922036443,
+      "treatment": "A5",
+      "treatment_mean": 0.8
+    },
+    {
+      "ci95_high": 0.03125,
+      "ci95_low": 0.00625,
+      "cohens_dz": 1.0954451150103321,
+      "control": "A5",
+      "control_mean": 0.8,
+      "mean_difference": 0.01875,
+      "metric": "id_exact",
+      "n_seeds": 5,
+      "n_tasks": 160,
+      "p_holm": 0.09,
+      "p_value": 0.018,
+      "std_difference": 0.017116329922036443,
+      "treatment": "A6",
+      "treatment_mean": 0.81875
+    },
+    {
+      "ci95_high": 0.01875,
+      "ci95_low": -0.0375,
+      "cohens_dz": -0.18257418583505539,
+      "control": "A3",
+      "control_mean": 0.8125,
+      "mean_difference": -0.00625,
+      "metric": "id_exact",
+      "n_seeds": 5,
+      "n_tasks": 160,
+      "p_holm": 1.0,
+      "p_value": 0.842,
+      "std_difference": 0.03423265984407288,
+      "treatment": "A7",
+      "treatment_mean": 0.80625
+    }
+  ],
+  "resources": {
+    "A0": {
+      "candidate_evaluations": 36766,
+      "cpu_ms": 664.9325729999944,
+      "neural_evals": 0,
+      "peak_rss_bytes": 813027328,
+      "primitive_ops": 147064,
+      "wall_ms": 664.9768120000772
+    },
+    "A1": {
+      "candidate_evaluations": 21759,
+      "cpu_ms": 1049.2821989999968,
+      "neural_evals": 0,
+      "peak_rss_bytes": 825311232,
+      "primitive_ops": 87036,
+      "wall_ms": 1049.3436259998816
+    },
+    "A2": {
+      "candidate_evaluations": 21996,
+      "cpu_ms": 1130.3264800000152,
+      "neural_evals": 0,
+      "peak_rss_bytes": 837734400,
+      "primitive_ops": 89800,
+      "wall_ms": 1130.5474529999628
+    },
+    "A3": {
+      "candidate_evaluations": 19366,
+      "cpu_ms": 1622.7991070000057,
+      "neural_evals": 0,
+      "peak_rss_bytes": 850935808,
+      "primitive_ops": 79136,
+      "wall_ms": 1623.0540149999797
+    },
+    "A4": {
+      "candidate_evaluations": 0,
+      "cpu_ms": 46761.820756,
+      "neural_evals": 1280,
+      "peak_rss_bytes": 876023808,
+      "primitive_ops": 0,
+      "wall_ms": 21117.631018999877
+    },
+    "A5": {
+      "candidate_evaluations": 19446,
+      "cpu_ms": 7446.1344649999855,
+      "neural_evals": 19446,
+      "peak_rss_bytes": 889421824,
+      "primitive_ops": 78768,
+      "wall_ms": 4851.309065000123
+    },
+    "A6": {
+      "candidate_evaluations": 19446,
+      "cpu_ms": 9213.711470000035,
+      "neural_evals": 19446,
+      "peak_rss_bytes": 903188480,
+      "primitive_ops": 79472,
+      "wall_ms": 5158.299811000234
+    },
+    "A7": {
+      "candidate_evaluations": 19316,
+      "cpu_ms": 1342.0042990000243,
+      "neural_evals": 0,
+      "peak_rss_bytes": 916176896,
+      "primitive_ops": 83288,
+      "wall_ms": 1339.7250600000916
+    },
+    "A8": {
+      "candidate_evaluations": 0,
+      "cpu_ms": 13066.167806000023,
+      "neural_evals": 1920,
+      "peak_rss_bytes": 919527424,
+      "primitive_ops": 0,
+      "wall_ms": 3271.7862639999566
+    }
+  },
+  "tasks_per_seed": 32,
+  "tuning": {
+    "development_seeds": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "frozen": true,
+    "selected": {
+      "candidate_evaluations_mean": 73.8625,
+      "id_exact_rate": 0.7375,
+      "metrics": {
+        "candidate_evaluations_mean": 73.8625,
+        "duplicates_removed_mean": 18.3375,
+        "evals_per_solved_mean": 40.16949152542373,
+        "id_exact_rate": 0.7375,
+        "n_tasks": 80,
+        "ood_exact_rate": 0.75,
+        "support_exact_rate": 0.8,
+        "validation_exact_rate": 0.75
+      },
+      "ood_exact_rate": 0.75,
+      "weights": {
+        "complexity": 0.2,
+        "guidance": 0.4,
+        "partial_credit": 1.0
+      }
+    },
+    "trials": [
+      {
+        "candidate_evaluations_mean": 75.0,
+        "id_exact_rate": 0.7375,
+        "metrics": {
+          "candidate_evaluations_mean": 75.0,
+          "duplicates_removed_mean": 19.375,
+          "evals_per_solved_mean": 41.932203389830505,
+          "id_exact_rate": 0.7375,
+          "n_tasks": 80,
+          "ood_exact_rate": 0.75,
+          "support_exact_rate": 0.8,
+          "validation_exact_rate": 0.75
+        },
+        "ood_exact_rate": 0.75,
+        "weights": {
+          "complexity": 0.2,
+          "guidance": 0.0,
+          "partial_credit": 1.0
+        }
+      },
+      {
+        "candidate_evaluations_mean": 74.425,
+        "id_exact_rate": 0.7375,
+        "metrics": {
+          "candidate_evaluations_mean": 74.425,
+          "duplicates_removed_mean": 18.975,
+          "evals_per_solved_mean": 40.932203389830505,
+          "id_exact_rate": 0.7375,
+          "n_tasks": 80,
+          "ood_exact_rate": 0.75,
+          "support_exact_rate": 0.8,
+          "validation_exact_rate": 0.75
+        },
+        "ood_exact_rate": 0.75,
+        "weights": {
+          "complexity": 0.2,
+          "guidance": 0.15,
+          "partial_credit": 1.0
+        }
+      },
+      {
+        "candidate_evaluations_mean": 74.125,
+        "id_exact_rate": 0.7375,
+        "metrics": {
+          "candidate_evaluations_mean": 74.125,
+          "duplicates_removed_mean": 18.6875,
+          "evals_per_solved_mean": 40.52542372881356,
+          "id_exact_rate": 0.7375,
+          "n_tasks": 80,
+          "ood_exact_rate": 0.75,
+          "support_exact_rate": 0.8,
+          "validation_exact_rate": 0.75
+        },
+        "ood_exact_rate": 0.75,
+        "weights": {
+          "complexity": 0.2,
+          "guidance": 0.25,
+          "partial_credit": 1.0
+        }
+      },
+      {
+        "candidate_evaluations_mean": 73.8625,
+        "id_exact_rate": 0.7375,
+        "metrics": {
+          "candidate_evaluations_mean": 73.8625,
+          "duplicates_removed_mean": 18.3375,
+          "evals_per_solved_mean": 40.16949152542373,
+          "id_exact_rate": 0.7375,
+          "n_tasks": 80,
+          "ood_exact_rate": 0.75,
+          "support_exact_rate": 0.8,
+          "validation_exact_rate": 0.75
+        },
+        "ood_exact_rate": 0.75,
+        "weights": {
+          "complexity": 0.2,
+          "guidance": 0.4,
+          "partial_credit": 1.0
+        }
+      },
+      {
+        "candidate_evaluations_mean": 74.5625,
+        "id_exact_rate": 0.7,
+        "metrics": {
+          "candidate_evaluations_mean": 74.5625,
+          "duplicates_removed_mean": 14.6625,
+          "evals_per_solved_mean": 33.732142857142854,
+          "id_exact_rate": 0.7,
+          "n_tasks": 80,
+          "ood_exact_rate": 0.7125,
+          "support_exact_rate": 0.7625,
+          "validation_exact_rate": 0.7125
+        },
+        "ood_exact_rate": 0.7125,
+        "weights": {
+          "complexity": 0.1,
+          "guidance": 0.25,
+          "partial_credit": 1.0
+        }
+      },
+      {
+        "candidate_evaluations_mean": 77.4875,
+        "id_exact_rate": 0.7,
+        "metrics": {
+          "candidate_evaluations_mean": 77.4875,
+          "duplicates_removed_mean": 23.0625,
+          "evals_per_solved_mean": 36.142857142857146,
+          "id_exact_rate": 0.7,
+          "n_tasks": 80,
+          "ood_exact_rate": 0.7,
+          "support_exact_rate": 0.75,
+          "validation_exact_rate": 0.7
+        },
+        "ood_exact_rate": 0.7,
+        "weights": {
+          "complexity": 0.3,
+          "guidance": 0.25,
+          "partial_credit": 1.0
+        }
+      }
+    ],
+    "tuned_on": "development"
+  }
+}

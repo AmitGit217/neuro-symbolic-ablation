@@ -42,11 +42,12 @@ class Library:
         expansion: Sequence[str],
         contributing_tasks: Sequence[str],
         task_count: int,
+        name_prefix: str = "M",
     ) -> str | None:
         frozen = tuple(expansion)
         if frozen in self.expansions:
             return None
-        name = "M[" + ">".join(frozen) + "]"
+        name = f"{name_prefix}[" + ">".join(frozen) + "]"
         if name in self.names:
             return None
         self.version += 1
@@ -62,6 +63,20 @@ class Library:
             )
         )
         return name
+
+    def add_abstraction(
+        self,
+        expansion: Sequence[str],
+        contributing_tasks: Sequence[str],
+        task_count: int,
+    ) -> str | None:
+        """Add a variable-length reusable abstraction discovered by A7."""
+        return self.add_macro(
+            expansion,
+            contributing_tasks=contributing_tasks,
+            task_count=task_count,
+            name_prefix="A",
+        )
 
     def expand(self, program: Sequence[int]) -> tuple[str, ...]:
         out: list[str] = []
