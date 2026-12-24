@@ -2,11 +2,16 @@ schema_version: 1
 arm_id: A6
 name: A5 + synthetic daydreaming
 family: hybrid
-status: reserved_for_phase_3
+status: implemented_phase_2
 search:
   algorithm: best_first
   objective: partial_credit
+  primitive_order: uniform_declaration
+  tie_break: score_then_length_then_lexicographic_then_insertion
+  depth_penalty: 0.2
   deduplicate: true
+  syntactic_dedup: true
+  behavioral_dedup: true
   use_library: true
   require_macro_validation: true
 partial_credit:
@@ -15,3 +20,19 @@ partial_credit:
   positional_weight: 0.40
   jaccard_weight: 0.35
   frozen: true
+guidance:
+  enabled: true
+  frozen: true
+daydreaming:
+  enabled: true
+  default_mode: library
+  controls:
+    - none
+    - random
+    - library
+    - difficulty_controlled
+  trace_library_components: true
+library:
+  validation_enabled: true
+  max_macros: 9
+  top_k: 3

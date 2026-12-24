@@ -1,17 +1,34 @@
 schema_version: 1
 arm_id: A7
-name: A3 + learned abstraction discovery
+name: A3 search + learned variable-length abstractions
 family: hybrid
-status: reserved_for_phase_3
+status: implemented_phase_2
 search:
   algorithm: best_first
   objective: partial_credit
+  primitive_order: uniform_declaration
+  tie_break: score_then_length_then_lexicographic_then_insertion
+  depth_penalty: 0.2
   deduplicate: true
+  syntactic_dedup: true
+  behavioral_dedup: true
   use_library: true
   require_macro_validation: true
+  use_a2_pair_macros: false
 partial_credit:
   enabled: true
   length_weight: 0.25
   positional_weight: 0.40
   jaccard_weight: 0.35
   frozen: true
+abstractions:
+  enabled: true
+  method: frequent_subprogram_mining
+  min_length: 2
+  max_length: 5
+  independent_of_a2_macros: true
+  require_independent_validation: true
+library:
+  validation_enabled: true
+  max_macros: 9
+  top_k: 4

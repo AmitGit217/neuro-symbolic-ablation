@@ -9,7 +9,7 @@ This repository currently contains:
 1. **v1.0**, preserved unchanged under [`v1/`](v1/).
 2. **v2.0 Phase 0 + Phase 1**: methodology audit, corrected documentation, and a modular benchmark foundation with anti-leakage tests.
 
-The full Phase 4 nine-arm evaluation has not been run.
+Phase 2 implements the controlled A0–A8 ablation, paired statistics, and a labeled pilot on the original list DSL. The full Phase 4 nine-arm evaluation has not been run.
 
 ## v1.0 historical record (corrected)
 
@@ -63,12 +63,32 @@ Pre-registered hypotheses H1–H6 are listed in the v2.0 specification. A hypoth
 | A2 | A1 + verified macro compression | Compression contribution |
 | A3 | A2 + search-state deduplication | Deduplication contribution |
 | A4 | Support-conditioned neural transducer | Few-shot neural baseline |
-| A5 | A3 + neural guidance | Guidance contribution (later phase) |
-| A6 | A5 + daydreaming | Daydreaming contribution (later phase) |
-| A7 | A3 + learned abstractions | Abstraction contribution (later phase) |
+| A5 | A3 + neural guidance | Guidance contribution |
+| A6 | A5 + daydreaming | Daydreaming contribution |
+| A7 | A3 search + learned abstractions | Abstraction contribution; independent of A2 pair macros |
 | A8 | Task-id neural model | Memorization diagnostic only |
 
 A8 is reported separately. It is not a few-shot generalization baseline.
+
+## Phase 2 layout
+
+```text
+arms/                    A0–A8 arm entry points
+experiments/runner.py    unified runner, identical tasks/budgets, labeled pilot
+neural/guidance.py       A5 score_expansion guide with anti-leakage training
+neural/daydreaming.py    A6 synthetic tasks and four controls
+neural/abstraction_model.py
+                         A7 frequent variable-length abstraction mining
+evaluation/statistics.py paired bootstrap, Holm correction, Cohen's dz
+reports/generate_report.py
+outputs/phase2_pilot/    PILOT — NOT FINAL BENCHMARK
+```
+
+Tune guidance weights on development seeds 100–104, then run the pilot:
+
+```bash
+python scripts/run_phase2_pilot.py
+```
 
 ## Phase 1 layout
 

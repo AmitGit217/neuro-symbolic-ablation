@@ -5,7 +5,8 @@ from __future__ import annotations
 import heapq
 import itertools
 import time
-from typing import Sequence
+from dataclasses import dataclass
+from typing import Protocol, Sequence
 
 from benchmark.types import Example, TaskPublicView
 from evaluation.leakage import LeakageGuard
@@ -20,6 +21,28 @@ from search.scoring import (
 from search.search_trace import SearchTrace
 
 
+class ExpansionGuide(Protocol):
+    def score_expansion(
+        self,
+        support_examples: Sequence[Example],
+        partial_program: Sequence[str],
+        candidate_primitive: str,
+    ) -> float: ...
+
+
+@dataclass(frozen=True)
+class GuidanceWeights:
+    """Combination weights for A5. Frozen after development-seed tuning."""
+
+    partial_credit: float = 1.0
+    complexity: float = 0.2
+    guidance: float = 0.25
+
+    def validate(self) -> None:
+        if min(self.partial_credit, self.complexity, self.guidance) < 0:
+            raise ValueError("guidance combination weights must be non-negative")
+
+
 def search_best_first(
     library: Library,
     view: TaskPublicView,
@@ -31,16 +54,24 @@ def search_best_first(
     arm: str = "A1",
     guard: LeakageGuard | None = None,
     deduper: Deduper | None = None,
+    guidance: ExpansionGuide | None = None,
+    guidance_weights: GuidanceWeights | None = None,
 ) -> tuple[tuple[int, ...] | None, SearchTrace]:
     """Best-first search. Exactly one implementation exists in the v2.0 codebase.
 
-    Priority = score(candidate) - depth_penalty * length.
+    Default priority = score(candidate) - depth_penalty * length.
+    With neural guidance, priority =
+        pc_weight * score + guide_weight * guide - complexity_weight * length.
     Ties break by shorter length, then lexicographic expanded program, then insertion order.
-    Search sees support examples only.
+    Search sees support examples only. Guidance never receives task ids or final eval outputs.
     """
     if objective not in {"partial_credit", "exact_match"}:
         raise ValueError(f"unknown objective {objective}")
     weights.validate()
+    if guidance is not None:
+        if guidance_weights is None:
+            guidance_weights = GuidanceWeights(complexity=depth_penalty)
+        guidance_weights.validate()
     if guard is not None:
         guard.assert_no_final_eval_fields(view, context="search_best_first.view")
         guard.assert_examples_allowed(view.support, context="search_best_first.support")
@@ -84,19 +115,37 @@ def search_best_first(
             unique += 1
             exact = all(list(a) == list(b) for a, b in zip(child_outs, targets))
             child_score = score_outputs(child_outs)
+            guide_score = 0.0
+            if guidance is not None:
+                guide_score = float(
+                    guidance.score_expansion(
+                        view.support,
+                        tuple(library.names[s] for s in prefix),
+                        library.names[symbol],
+                    )
+                )
+                trace.neural_evals += 1
             trace.log(
                 {
                     "event": "evaluate",
                     "program": [library.names[s] for s in child],
                     "expanded": list(library.expand(child)),
                     "score": child_score,
+                    "guide_score": guide_score,
                     "exact": exact,
                 }
             )
             if exact:
                 return child
             if len(child) < max_program_length:
-                priority = child_score - depth_penalty * len(child)
+                if guidance is None or guidance_weights is None:
+                    priority = child_score - depth_penalty * len(child)
+                else:
+                    priority = (
+                        guidance_weights.partial_credit * child_score
+                        + guidance_weights.guidance * guide_score
+                        - guidance_weights.complexity * len(child)
+                    )
                 expanded = library.expand(child)
                 heapq.heappush(
                     heap,

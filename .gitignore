@@ -3,5 +3,7 @@ __pycache__/
 .venv/
 .DS_Store
 .pytest_cache/
-outputs/
+outputs/**
+!outputs/phase2_pilot/
+!outputs/phase2_pilot/**
 *.egg-info/

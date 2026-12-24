@@ -1,0 +1,153 @@
+{
+  "development_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "frozen": true,
+  "selected": {
+    "candidate_evaluations_mean": 73.8625,
+    "id_exact_rate": 0.7375,
+    "metrics": {
+      "candidate_evaluations_mean": 73.8625,
+      "duplicates_removed_mean": 18.3375,
+      "evals_per_solved_mean": 40.16949152542373,
+      "id_exact_rate": 0.7375,
+      "n_tasks": 80,
+      "ood_exact_rate": 0.75,
+      "support_exact_rate": 0.8,
+      "validation_exact_rate": 0.75
+    },
+    "ood_exact_rate": 0.75,
+    "weights": {
+      "complexity": 0.2,
+      "guidance": 0.4,
+      "partial_credit": 1.0
+    }
+  },
+  "trials": [
+    {
+      "candidate_evaluations_mean": 75.0,
+      "id_exact_rate": 0.7375,
+      "metrics": {
+        "candidate_evaluations_mean": 75.0,
+        "duplicates_removed_mean": 19.375,
+        "evals_per_solved_mean": 41.932203389830505,
+        "id_exact_rate": 0.7375,
+        "n_tasks": 80,
+        "ood_exact_rate": 0.75,
+        "support_exact_rate": 0.8,
+        "validation_exact_rate": 0.75
+      },
+      "ood_exact_rate": 0.75,
+      "weights": {
+        "complexity": 0.2,
+        "guidance": 0.0,
+        "partial_credit": 1.0
+      }
+    },
+    {
+      "candidate_evaluations_mean": 74.425,
+      "id_exact_rate": 0.7375,
+      "metrics": {
+        "candidate_evaluations_mean": 74.425,
+        "duplicates_removed_mean": 18.975,
+        "evals_per_solved_mean": 40.932203389830505,
+        "id_exact_rate": 0.7375,
+        "n_tasks": 80,
+        "ood_exact_rate": 0.75,
+        "support_exact_rate": 0.8,
+        "validation_exact_rate": 0.75
+      },
+      "ood_exact_rate": 0.75,
+      "weights": {
+        "complexity": 0.2,
+        "guidance": 0.15,
+        "partial_credit": 1.0
+      }
+    },
+    {
+      "candidate_evaluations_mean": 74.125,
+      "id_exact_rate": 0.7375,
+      "metrics": {
+        "candidate_evaluations_mean": 74.125,
+        "duplicates_removed_mean": 18.6875,
+        "evals_per_solved_mean": 40.52542372881356,
+        "id_exact_rate": 0.7375,
+        "n_tasks": 80,
+        "ood_exact_rate": 0.75,
+        "support_exact_rate": 0.8,
+        "validation_exact_rate": 0.75
+      },
+      "ood_exact_rate": 0.75,
+      "weights": {
+        "complexity": 0.2,
+        "guidance": 0.25,
+        "partial_credit": 1.0
+      }
+    },
+    {
+      "candidate_evaluations_mean": 73.8625,
+      "id_exact_rate": 0.7375,
+      "metrics": {
+        "candidate_evaluations_mean": 73.8625,
+        "duplicates_removed_mean": 18.3375,
+        "evals_per_solved_mean": 40.16949152542373,
+        "id_exact_rate": 0.7375,
+        "n_tasks": 80,
+        "ood_exact_rate": 0.75,
+        "support_exact_rate": 0.8,
+        "validation_exact_rate": 0.75
+      },
+      "ood_exact_rate": 0.75,
+      "weights": {
+        "complexity": 0.2,
+        "guidance": 0.4,
+        "partial_credit": 1.0
+      }
+    },
+    {
+      "candidate_evaluations_mean": 74.5625,
+      "id_exact_rate": 0.7,
+      "metrics": {
+        "candidate_evaluations_mean": 74.5625,
+        "duplicates_removed_mean": 14.6625,
+        "evals_per_solved_mean": 33.732142857142854,
+        "id_exact_rate": 0.7,
+        "n_tasks": 80,
+        "ood_exact_rate": 0.7125,
+        "support_exact_rate": 0.7625,
+        "validation_exact_rate": 0.7125
+      },
+      "ood_exact_rate": 0.7125,
+      "weights": {
+        "complexity": 0.1,
+        "guidance": 0.25,
+        "partial_credit": 1.0
+      }
+    },
+    {
+      "candidate_evaluations_mean": 77.4875,
+      "id_exact_rate": 0.7,
+      "metrics": {
+        "candidate_evaluations_mean": 77.4875,
+        "duplicates_removed_mean": 23.0625,
+        "evals_per_solved_mean": 36.142857142857146,
+        "id_exact_rate": 0.7,
+        "n_tasks": 80,
+        "ood_exact_rate": 0.7,
+        "support_exact_rate": 0.75,
+        "validation_exact_rate": 0.7
+      },
+      "ood_exact_rate": 0.7,
+      "weights": {
+        "complexity": 0.3,
+        "guidance": 0.25,
+        "partial_credit": 1.0
+      }
+    }
+  ],
+  "tuned_on": "development"
+}
