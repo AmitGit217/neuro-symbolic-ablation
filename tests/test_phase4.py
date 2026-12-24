@@ -10,6 +10,25 @@ from neural.encoding import LMAX_OUT, encode_value
 from reports.plots import render_all
 
 
+def test_phase4_job_guard_is_dsl_scoped():
+    from benchmark.generators.family import FamilyGenerationConfig, generate_family_split
+    from evaluation.leakage import LeakageGuard
+
+    lists = generate_family_split(
+        "evaluation",
+        0,
+        FamilyGenerationConfig(dsl="lists", n_tasks=2, max_depth=2, counts_by_depth=((1, 1), (2, 1))),
+    )
+    fsm = generate_family_split(
+        "evaluation",
+        0,
+        FamilyGenerationConfig(dsl="fsm", n_tasks=2, max_depth=2, counts_by_depth=((1, 1), (2, 1))),
+    )
+    guard = LeakageGuard()
+    guard.register_final_eval([task for task in lists + fsm if task.dsl == "lists"])
+    guard.assert_examples_allowed(fsm[0].validation, context="phase4.fsm.validation")
+
+
 def test_phase4_config_is_frozen_and_matches_dataset_hash():
     cfg = load_phase4_config()
     assert cfg["candidate_evaluations"] == 2000

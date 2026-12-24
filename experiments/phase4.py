@@ -191,8 +191,16 @@ def run_job(payload: dict[str, Any]) -> dict[str, Any]:
     _worker_init()
     tasks: list[Task] = payload["tasks"]
     meta: list[Task] = payload["meta_train"]
+    dsl = payload["dsl"]
     guard = LeakageGuard()
-    guard.register_final_eval(list(meta) + list(tasks) + list(payload.get("guard_tasks") or []))
+    # Register only this DSL. Shared value types across families would otherwise
+    # create false leakage hits (for example lists vs fsm integer sequences).
+    scoped = [
+        task
+        for task in list(meta) + list(tasks) + list(payload.get("guard_tasks") or [])
+        if task.dsl == dsl
+    ]
+    guard.register_final_eval(scoped)
     ctx = ArmContext(
         tasks=tasks,
         meta_train=meta,
