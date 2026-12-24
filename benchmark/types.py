@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable, Sequence
+from typing import Any, Iterable, Sequence
 
+from benchmark.values import freeze_value, jsonable
 
 IntList = tuple[int, ...]
 
@@ -15,14 +16,14 @@ def freeze_list(values: Sequence[int]) -> IntList:
 
 @dataclass(frozen=True)
 class Example:
-    inputs: IntList
-    outputs: IntList
+    inputs: Any
+    outputs: Any
 
-    def as_pair(self) -> tuple[list[int], list[int]]:
-        return list(self.inputs), list(self.outputs)
-
-    def fingerprint(self) -> tuple[IntList, IntList]:
+    def as_pair(self) -> tuple[Any, Any]:
         return self.inputs, self.outputs
+
+    def fingerprint(self) -> tuple[Any, Any]:
+        return freeze_value(self.inputs), freeze_value(self.outputs)
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,8 @@ class TaskPublicView:
     depth: int
     support: tuple[Example, ...]
     validation: tuple[Example, ...]
+    dsl: str = "lists"
+    condition: str = "standard_iid"
 
 
 @dataclass(frozen=True)
@@ -51,6 +54,8 @@ class Task:
     validation: tuple[Example, ...]
     id_test: tuple[Example, ...]
     ood_test: tuple[Example, ...]
+    dsl: str = "lists"
+    condition: str = "standard_iid"
 
     def public_view(self) -> TaskPublicView:
         return TaskPublicView(
@@ -60,6 +65,8 @@ class Task:
             depth=self.depth,
             support=self.support,
             validation=self.validation,
+            dsl=self.dsl,
+            condition=self.condition,
         )
 
     def all_examples(self) -> tuple[Example, ...]:
@@ -68,10 +75,11 @@ class Task:
     def to_canonical_dict(self) -> dict:
         def dump(examples: Iterable[Example]) -> list[dict]:
             return [
-                {"inputs": list(ex.inputs), "outputs": list(ex.outputs)} for ex in examples
+                {"inputs": jsonable(ex.inputs), "outputs": jsonable(ex.outputs)}
+                for ex in examples
             ]
 
-        return {
+        payload = {
             "task_id": self.task_id,
             "split": self.split,
             "seed": self.seed,
@@ -85,3 +93,7 @@ class Task:
             "id_test": dump(self.id_test),
             "ood_test": dump(self.ood_test),
         }
+        if self.dsl != "lists" or self.condition != "standard_iid":
+            payload["dsl"] = self.dsl
+            payload["condition"] = self.condition
+        return payload

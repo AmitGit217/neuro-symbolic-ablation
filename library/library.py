@@ -1,12 +1,13 @@
-"""Base primitives plus versioned macros."""
+"""Base primitives plus versioned macros, bound to one DSL family."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Sequence
+from typing import Any, Sequence
 
-from benchmark.dsl import BASE_NAMES, apply_primitive
+from benchmark.dsl import get_dsl
 from benchmark.interpreter import ExecutionStats
+from benchmark.values import clone_value
 
 
 @dataclass
@@ -20,16 +21,23 @@ class MacroRecord:
 
 @dataclass
 class Library:
-    names: list[str] = field(default_factory=lambda: list(BASE_NAMES))
-    expansions: list[tuple[str, ...]] = field(
-        default_factory=lambda: [(name,) for name in BASE_NAMES]
-    )
+    dsl_name: str = "lists"
+    names: list[str] = field(default_factory=list)
+    expansions: list[tuple[str, ...]] = field(default_factory=list)
     macros: list[MacroRecord] = field(default_factory=list)
     version: int = 0
     stats: ExecutionStats = field(default_factory=ExecutionStats)
 
+    def __post_init__(self) -> None:
+        dsl = get_dsl(self.dsl_name)
+        if not self.names:
+            self.names = list(dsl.primitive_names)
+        if not self.expansions:
+            self.expansions = [(name,) for name in self.names]
+
     def clone(self) -> "Library":
         copied = Library(
+            dsl_name=self.dsl_name,
             names=list(self.names),
             expansions=list(self.expansions),
             macros=list(self.macros),
@@ -91,20 +99,21 @@ class Library:
             out.extend(self.expansions[idx])
         return tuple(out)
 
-    def run_symbol(self, symbol: int, values: list[int]) -> list[int]:
-        current = list(values)
+    def run_symbol(self, symbol: int, values: Any) -> Any:
+        dsl = get_dsl(self.dsl_name)
+        current = dsl.clone(values)
         for name in self.expansions[symbol]:
-            current = apply_primitive(name, current)
+            current = dsl.apply(name, current)
             self.stats.primitive_ops += 1
         return current
 
-    def run(self, program: Sequence[int], values: Sequence[int]) -> list[int]:
-        current = list(values)
+    def run(self, program: Sequence[int], values: Any) -> Any:
+        current = clone_value(values)
         self.stats.programs_executed += 1
         for symbol in program:
             current = self.run_symbol(symbol, current)
         return current
 
-    def run_names(self, program: Sequence[str], values: Sequence[int]) -> list[int]:
+    def run_names(self, program: Sequence[str], values: Any) -> Any:
         indices = [self.names.index(name) for name in program]
         return self.run(indices, values)

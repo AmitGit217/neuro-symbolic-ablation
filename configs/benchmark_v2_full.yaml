@@ -1,0 +1,45 @@
+# Phase 3 frozen multi-DSL benchmark. Phase 4 evaluation is not run from this file.
+schema_version: 1
+experiment: neuro-symbolic-ablation-v2-phase3
+label: PHASE3 — FROZEN BENCHMARK READY FOR PHASE 4
+dsls:
+  - lists
+  - arithmetic
+  - strings
+  - grids
+  - fsm
+generation:
+  max_hidden_depth: 8
+  tasks_per_dsl_per_seed: 100
+  n_support: 4
+  n_validation: 4
+  n_id_test: 4
+  n_ood_test: 4
+  counts_by_depth: {1: 13, 2: 13, 3: 13, 4: 13, 5: 12, 6: 12, 7: 12, 8: 12}
+  default_condition: standard_iid
+conditions:
+  - standard_iid
+  - unseen_compositions
+  - no_idioms
+  - high_idiom_reuse
+  - longer_inputs
+  - larger_values
+  - cross_dsl
+splits:
+  meta_train_seeds: [200, 201, 202]
+  development_seeds: [100, 101, 102, 103, 104]
+  validation_seeds: [300, 301, 302]
+  evaluation_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+  meta_train_tasks_per_dsl_per_seed: 16
+  development_tasks_per_dsl_per_seed: 16
+  validation_tasks_per_dsl_per_seed: 16
+search:
+  max_program_length: 8
+  candidate_evaluations: 2000
+leakage:
+  forbid_final_eval_in_search: true
+  forbid_final_eval_in_training: true
+  forbid_final_eval_in_macros: true
+  forbid_task_id_in_transducer: true
+  isolate_splits: true
+  isolate_dsls: true

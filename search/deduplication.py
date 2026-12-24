@@ -3,20 +3,24 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Sequence
+from typing import Any, Sequence
 
+from benchmark.dsl import get_dsl
 from benchmark.interpreter import run_base
+from benchmark.values import freeze_value
 from library.library import Library
 
 
-def default_probes() -> list[list[int]]:
+def default_probes(dsl_name: str = "lists") -> list[Any]:
     """Independent probes. These are not task support, validation, or test examples."""
-    return [
-        [1, -2, 3, 0],
-        [4, 4, -1, 2, 5],
-        [-3, 0, 6, -6, 1, 2],
-        [2, -5, 2, 7, -1, 0, 3],
-    ]
+    if dsl_name == "lists":
+        return [
+            [1, -2, 3, 0],
+            [4, 4, -1, 2, 5],
+            [-3, 0, 6, -6, 1, 2],
+            [2, -5, 2, 7, -1, 0, 3],
+        ]
+    return list(get_dsl(dsl_name).probes()[:4])
 
 
 @dataclass
@@ -24,12 +28,16 @@ class Deduper:
     library: Library
     syntactic: bool = True
     behavioral: bool = False
-    probes: list[list[int]] = field(default_factory=default_probes)
+    probes: list[Any] = field(default_factory=list)
     seen_syntax: dict[tuple[str, ...], tuple[int, ...]] = field(default_factory=dict)
     seen_behavior: dict[tuple, tuple[int, ...]] = field(default_factory=dict)
     duplicates_removed: int = 0
     unique_states: int = 0
     dedup_compute: int = 0
+
+    def __post_init__(self) -> None:
+        if not self.probes:
+            self.probes = default_probes(self.library.dsl_name)
 
     def canonical_syntax(self, program: Sequence[int]) -> tuple[str, ...]:
         return self.library.expand(program)
@@ -38,7 +46,7 @@ class Deduper:
         expansion = self.library.expand(program)
         outs = []
         for probe in self.probes:
-            outs.append(tuple(run_base(expansion, list(probe))))
+            outs.append(freeze_value(run_base(expansion, probe, dsl_name=self.library.dsl_name)))
             self.dedup_compute += 1
         return tuple(outs)
 
@@ -56,7 +64,6 @@ class Deduper:
             bkey = self.behavior_key(frozen)
             previous_b = self.seen_behavior.get(bkey)
             if previous_b is not None and previous_b != frozen:
-                # Keep the first representative; drop later behavioral duplicates.
                 self.duplicates_removed += 1
                 return False
             if previous_b is None:
