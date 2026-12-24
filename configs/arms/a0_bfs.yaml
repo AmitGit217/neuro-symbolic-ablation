@@ -1,0 +1,14 @@
+schema_version: 1
+arm_id: A0
+name: BFS exact-match
+family: symbolic
+search:
+  algorithm: bfs
+  objective: exact_match
+  primitive_order: uniform_declaration
+  tie_break: lexicographic_then_insertion
+  deduplicate: false
+  use_library: false
+  require_macro_validation: false
+partial_credit:
+  enabled: false

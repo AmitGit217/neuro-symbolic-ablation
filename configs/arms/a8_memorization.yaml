@@ -1,0 +1,17 @@
+schema_version: 1
+arm_id: A8
+name: Task-ID memorization diagnostic
+family: neural_diagnostic
+diagnostic_only: true
+search:
+  algorithm: none
+  objective: none
+  use_library: false
+neural:
+  architecture: task_id_tasknet
+  use_task_id: true
+  train_on_evaluation_task_ids: true
+  d_model: 32
+  hidden: 64
+  epochs: 8
+  lr: 0.003

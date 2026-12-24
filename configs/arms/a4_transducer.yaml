@@ -1,0 +1,16 @@
+schema_version: 1
+arm_id: A4
+name: Support-conditioned neural transducer
+family: neural
+search:
+  algorithm: none
+  objective: none
+  use_library: false
+neural:
+  architecture: support_conditioned_transducer
+  use_task_id: false
+  train_split: meta_train
+  d_model: 32
+  hidden: 64
+  epochs: 8
+  lr: 0.003

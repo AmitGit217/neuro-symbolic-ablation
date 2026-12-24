@@ -1,0 +1,15 @@
+schema_version: 1
+arm_id: A1_exact
+name: Best-first exact-match control
+family: symbolic
+search:
+  algorithm: best_first
+  objective: exact_match
+  primitive_order: uniform_declaration
+  tie_break: score_then_length_then_lexicographic_then_insertion
+  depth_penalty: 0.2
+  deduplicate: false
+  use_library: false
+  require_macro_validation: false
+partial_credit:
+  enabled: false

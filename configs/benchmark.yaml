@@ -1,0 +1,48 @@
+schema_version: 1
+experiment: neuro-symbolic-ablation-v2
+dsl:
+  name: list-v1
+  primitives:
+    - add1
+    - sub1
+    - mul2
+    - neg
+    - abs
+    - sq
+    - reverse
+    - sort_asc
+    - sort_desc
+    - drop_first
+    - drop_last
+    - filter_pos
+    - filter_even
+    - cumsum
+    - diff
+    - dedup
+  value_cap: 400
+generation:
+  max_hidden_depth: 4
+  n_support: 4
+  n_validation: 4
+  n_id_test: 4
+  n_ood_test: 4
+  support_length: [4, 6]
+  support_value_range: 5
+  validation_length: [4, 6]
+  validation_value_range: 5
+  id_length: [4, 6]
+  id_value_range: 5
+  ood_length: [10, 14]
+  ood_value_range: 20
+  counts_by_depth: {1: 12, 2: 20, 3: 20, 4: 20}
+  idiom_enrichment: true
+  idiom_fraction_deep: 0.6
+splits:
+  meta_train_seeds: [200, 201, 202]
+  development_seeds: [100, 101, 102, 103, 104]
+  evaluation_seeds: [0, 1, 2, 3, 4]
+leakage:
+  forbid_final_eval_in_search: true
+  forbid_final_eval_in_training: true
+  forbid_final_eval_in_macros: true
+  forbid_task_id_in_transducer: true
