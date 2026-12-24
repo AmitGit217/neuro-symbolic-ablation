@@ -26,6 +26,7 @@ from neural.encoding import (
     clip_token,
     decode_value,
     encode_value,
+    infer_dsl,
 )
 
 
@@ -64,10 +65,11 @@ class SupportConditionedTransducer(nn.Module):
 
     def embed_seq(self, seqs: list[list[int]]):
         batch = len(seqs)
-        length = max(1, max(len(s) for s in seqs))
+        clipped = [list(seq)[:POS_MAX] for seq in seqs]
+        length = max(1, max((len(s) for s in clipped), default=1))
         ids = torch.full((batch, length), self.PAD, dtype=torch.long)
         lens = []
-        for i, seq in enumerate(seqs):
+        for i, seq in enumerate(clipped):
             lens.append(max(len(seq), 1))
             for j, value in enumerate(seq):
                 ids[i, j] = clip_token(int(value))
@@ -85,10 +87,11 @@ class SupportConditionedTransducer(nn.Module):
         pairs = []
         for item in support:
             if isinstance(item, Example):
-                dsl = getattr(item, "dsl", None)
+                dsl = infer_dsl(item.inputs)
                 pairs.append((encode_value(item.inputs, dsl), encode_value(item.outputs, dsl)))
             else:
-                pairs.append((encode_value(item[0]), encode_value(item[1])))
+                dsl = infer_dsl(item[0])
+                pairs.append((encode_value(item[0], dsl), encode_value(item[1], dsl)))
         xs = [x for x, _ in pairs]
         ys = [y for _, y in pairs]
         _, _, mx = self.encode(self.enc, [list(reversed(x)) for x in xs])
@@ -133,21 +136,20 @@ class SupportConditionedTransducer(nn.Module):
         self.eval()
         with torch.no_grad():
             context = self.task_context(support).expand(len(queries), -1)
-            encoded_queries = [encode_value(q) for q in queries]
+            dsl = None
+            if support:
+                first = support[0]
+                sample = first.inputs if isinstance(first, Example) else first[0]
+                dsl = infer_dsl(sample)
+            encoded_queries = [encode_value(q, dsl) for q in queries]
             logits = self.forward_batch(context, encoded_queries, None)
         preds = []
-        dsl = None
         if support:
             first = support[0]
             sample = first.inputs if isinstance(first, Example) else first[0]
-            if isinstance(sample, str):
-                dsl = "strings"
-            elif isinstance(sample, (list, tuple)) and sample and isinstance(sample[0], (list, tuple)):
-                dsl = "grids"
-            elif isinstance(sample, tuple) and len(sample) == 2 and all(isinstance(v, int) for v in sample):
-                dsl = "arithmetic"
-            else:
-                dsl = "lists"
+            dsl = infer_dsl(sample)
+        else:
+            dsl = "lists"
         for row in logits.argmax(-1).tolist():
             out = []
             for tok in row:
@@ -178,15 +180,13 @@ def _loo_instances(tasks: Sequence[Task], rng: random.Random, augment: int = 4):
             held = support[k]
             others = [support[j] for j in range(len(support)) if j != k]
             dsl = getattr(task, "dsl", "lists")
-            instances.append(
-                (others, encode_value(held.inputs, dsl), encode_value(held.outputs, dsl))
-            )
+            query = encode_value(held.inputs, dsl)[:LMAX_OUT]
+            target = encode_value(held.outputs, dsl)[:LMAX_OUT]
+            instances.append((others, query, target))
             for _ in range(max(0, augment // 4)):
                 shuffled = list(others)
                 rng.shuffle(shuffled)
-                instances.append(
-                    (shuffled, encode_value(held.inputs, dsl), encode_value(held.outputs, dsl))
-                )
+                instances.append((shuffled, query, target))
     return instances
 
 
@@ -230,12 +230,13 @@ def train_transducer(
                 context, [query for _, query, _ in batch], [target for _, _, target in batch]
             )
             packed = []
+            max_len = int(logits.shape[1])
             for _, _, target in batch:
-                rev = list(reversed(target))
+                rev = list(reversed(target))[: max_len - 1]
                 packed.append(
                     [clip_token(v) for v in rev]
                     + [model.EOS]
-                    + [-100] * (logits.shape[1] - len(rev) - 1)
+                    + [-100] * (max_len - len(rev) - 1)
                 )
             loss = F.cross_entropy(
                 logits.reshape(-1, logits.shape[-1]),

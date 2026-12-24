@@ -6,4 +6,8 @@ __pycache__/
 outputs/**
 !outputs/phase2_pilot/
 !outputs/phase2_pilot/**
+!outputs/phase4_full/
+!outputs/phase4_full/**
+outputs/phase4_full/dataset_cache.pkl
+outputs/phase4_full/checkpoints/
 *.egg-info/

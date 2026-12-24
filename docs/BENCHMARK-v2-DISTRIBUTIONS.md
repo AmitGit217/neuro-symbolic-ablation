@@ -1,7 +1,7 @@
 # BENCHMARK v2 distributions (Phase 3, frozen)
 
 This document records the verified Phase 3 multi-DSL benchmark.
-Phase 4 nine-arm evaluation has **not** been run.
+Phase 4 results are in [`reports/FINAL_REPORT_v2.md`](../reports/FINAL_REPORT_v2.md).
 
 - Dataset hash: `4e7e9da4a009a3345498b907d7963dc6d1561e63ba974d37ffa8f831398ec7b1`
 - Evaluation tasks: **10000**

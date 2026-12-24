@@ -224,6 +224,78 @@ def primary_paired_analysis(
     return out
 
 
+def seed_means(records: Sequence[dict], metric: str) -> np.ndarray:
+    by_seed: dict[int, list[float]] = {}
+    for rec in records:
+        by_seed.setdefault(int(rec["seed"]), []).append(_as_float_metric(rec, metric))
+    return np.asarray([float(np.mean(by_seed[s])) for s in sorted(by_seed)], dtype=np.float64)
+
+
+def mean_sd_ci(values: Sequence[float], n_boot: int = 2000, seed: int = 0) -> dict[str, float]:
+    arr = np.asarray(list(values), dtype=np.float64)
+    if arr.size == 0:
+        return {"mean": 0.0, "sd": 0.0, "ci95_low": 0.0, "ci95_high": 0.0, "n": 0}
+    mean = float(arr.mean())
+    sd = float(arr.std(ddof=1)) if arr.size > 1 else 0.0
+    if arr.size == 1:
+        return {"mean": mean, "sd": 0.0, "ci95_low": mean, "ci95_high": mean, "n": 1}
+    lo, hi, _ = paired_bootstrap_ci(arr, n_boot=n_boot, seed=seed)
+    return {"mean": mean, "sd": sd, "ci95_low": lo, "ci95_high": hi, "n": int(arr.size)}
+
+
+def arm_metric_summary(
+    records: Sequence[dict],
+    metric: str = "id_exact",
+    n_boot: int = 2000,
+    seed: int = 0,
+) -> dict[str, float]:
+    return mean_sd_ci(seed_means(records, metric), n_boot=n_boot, seed=seed)
+
+
+def filter_records(records: Sequence[dict], **equals: object) -> list[dict]:
+    out = []
+    for rec in records:
+        if all(rec.get(key) == value for key, value in equals.items()):
+            out.append(rec)
+    return out
+
+
+def breakdown_summaries(
+    records: Sequence[dict],
+    field: str,
+    metric: str = "id_exact",
+    n_boot: int = 2000,
+    seed: int = 0,
+) -> dict[str, dict[str, float]]:
+    values = sorted({rec.get(field) for rec in records}, key=lambda x: (str(type(x)), x))
+    summary = {}
+    for i, value in enumerate(values):
+        subset = [rec for rec in records if rec.get(field) == value]
+        summary[str(value)] = arm_metric_summary(subset, metric=metric, n_boot=n_boot, seed=seed + i)
+        summary[str(value)]["n_tasks"] = len(subset)
+    return summary
+
+
+def accuracy_at_candidate_budget(records: Sequence[dict], budget: int, metric: str = "id_exact") -> float:
+    """Exact for arms that stop at the first support solution and do not grow a library.
+
+    A task solved at candidate count k remains solved at every budget >= k.
+    Unsolved tasks at the recorded run budget stay unsolved at smaller budgets.
+    """
+    if not records:
+        return 0.0
+    hits = 0
+    for rec in records:
+        solved = bool(rec.get("support_exact")) and int(rec.get("candidate_evaluations") or 0) <= int(budget)
+        if metric == "id_exact":
+            hits += int(solved and bool(rec.get("id_exact")))
+        elif metric == "ood_exact":
+            hits += int(solved and bool(rec.get("ood_exact")))
+        else:
+            hits += int(solved and bool(rec.get(metric)))
+    return float(hits / len(records))
+
+
 def summarize_resources(resources_by_arm: dict[str, dict]) -> dict[str, dict]:
     keys = (
         "wall_ms",

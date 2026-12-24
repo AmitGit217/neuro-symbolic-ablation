@@ -33,6 +33,29 @@ from search.bfs import search_bfs
 from search.deduplication import Deduper
 
 
+def _guide_probe(guide: NeuralGuide, samples) -> float | None:
+    """Next-symbol accuracy on verified support-only samples. Does not use eval outputs."""
+    if guide is None or not samples or not guide.trained:
+        return None
+    saved = int(guide.neural_evals)
+    correct = 0
+    total = 0
+    names = list(guide.symbol_index)
+    for sample in samples:
+        for i, symbol in enumerate(sample.program):
+            scores = {
+                name: guide.score_expansion(sample.support, sample.program[:i], name)
+                for name in names
+            }
+            pred = max(scores, key=scores.get)
+            correct += int(pred == symbol)
+            total += 1
+    guide.neural_evals = saved
+    if total == 0:
+        return None
+    return float(correct / total)
+
+
 def seed_everything(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -190,6 +213,16 @@ def run_symbolic_phase2(
         train_log.append(train_report)
 
     waves = split_waves(ctx.tasks)
+    library_trace: list[dict[str, Any]] = [
+        {
+            "wave": 0,
+            "n_macros": len(library.macros),
+            "n_symbols": len(library.names),
+            "macros_used": 0,
+        }
+    ]
+    guide_trace: list[dict[str, Any]] = []
+    macros_used = 0
     for wave in WAVES:
         wave_verified: list[CandidateProgram] = []
         wave_views: list[TaskPublicView] = []
@@ -214,6 +247,17 @@ def run_symbolic_phase2(
             record = _finalize_trace(task, library, program, trace)
             record["neural_evals"] = int(getattr(trace, "neural_evals", 0))
             record["wave"] = wave
+            record["dsl"] = task.dsl
+            record["depth"] = task.depth
+            record["condition"] = task.condition
+            record["contains_idiom"] = bool(task.contains_idiom)
+            record["elapsed_ms"] = float(trace.elapsed_ms)
+            record["primitive_ops"] = int(trace.primitive_ops)
+            if program is not None:
+                expanded = library.expand(program)
+                if any(len(library.expansions[s]) > 1 for s in program):
+                    macros_used += 1
+                record["expanded_length"] = len(expanded)
             records.append(record)
             monitor.add_candidate_evaluations(trace.candidate_evaluations)
             monitor.add_primitive_ops(trace.primitive_ops)
@@ -259,6 +303,15 @@ def run_symbolic_phase2(
             abstraction_log.record(report)
             monitor.sample()
 
+        library_trace.append(
+            {
+                "wave": wave,
+                "n_macros": len(library.macros),
+                "n_symbols": len(library.names),
+                "macros_used": macros_used,
+            }
+        )
+
         if guide is not None:
             samples = samples_from_verified_programs(
                 wave_views,
@@ -279,7 +332,15 @@ def run_symbolic_phase2(
                 guard=ctx.guard,
             )
             train_report["stage"] = f"after_wave_{wave}"
+            train_report["next_symbol_accuracy"] = _guide_probe(guide, samples)
             train_log.append(train_report)
+            guide_trace.append(
+                {
+                    "stage": f"after_wave_{wave}",
+                    "next_symbol_accuracy": train_report["next_symbol_accuracy"],
+                    "n_samples": train_report.get("n_samples", 0),
+                }
+            )
             if daydream_mode != "none":
                 params = DaydreamGenerationParams(
                     mode=daydream_mode,
@@ -307,7 +368,16 @@ def run_symbolic_phase2(
                     guard=ctx.guard,
                 )
                 dream_report["stage"] = f"daydream_after_wave_{wave}"
+                dream_report["next_symbol_accuracy"] = _guide_probe(guide, samples)
                 train_log.append(dream_report)
+                guide_trace.append(
+                    {
+                        "stage": f"daydream_after_wave_{wave}",
+                        "mode": daydream_mode,
+                        "next_symbol_accuracy": dream_report["next_symbol_accuracy"],
+                        "n_samples": len(samples),
+                    }
+                )
 
     snapshot = monitor.stop()
     extras = {
@@ -319,6 +389,9 @@ def run_symbolic_phase2(
         "daydream": daydream_log.batches,
         "abstractions": abstraction_log.reports,
         "guide": None if guide is None else guide.architecture_report(),
+        "library_trace": library_trace,
+        "guide_trace": guide_trace,
+        "macros_used_tasks": macros_used,
     }
     return ArmResult(
         arm_id=arm_id,
@@ -348,6 +421,14 @@ def run_a4_phase2(ctx: ArmContext) -> ArmResult:
         rec = dict(rec)
         rec["neural_evals"] = neural_evals // max(len(report.records), 1)
         records.append(rec)
+    by_id = {task.task_id: task for task in ctx.tasks}
+    for rec in records:
+        task = by_id.get(rec["task_id"])
+        if task is not None:
+            rec["dsl"] = task.dsl
+            rec["depth"] = task.depth
+            rec["condition"] = task.condition
+            rec["contains_idiom"] = bool(task.contains_idiom)
     return ArmResult(
         arm_id="A4",
         records=records,
@@ -378,9 +459,20 @@ def run_a8_phase2(ctx: ArmContext) -> ArmResult:
     )
     monitor.add_neural_evals(neural_evals)
     snapshot = monitor.stop()
+    records = []
+    by_id = {task.task_id: task for task in ctx.tasks}
+    for rec in report.records:
+        item = dict(rec)
+        task = by_id.get(item["task_id"])
+        if task is not None:
+            item["dsl"] = task.dsl
+            item["depth"] = task.depth
+            item["condition"] = task.condition
+            item["contains_idiom"] = bool(task.contains_idiom)
+        records.append(item)
     return ArmResult(
         arm_id="A8",
-        records=report.records,
+        records=records,
         resources=snapshot.__dict__,
         extras={
             "metrics": summarize_records(report.records),

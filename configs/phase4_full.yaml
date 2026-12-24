@@ -1,0 +1,42 @@
+# Frozen Phase 4 protocol. Do not retune after evaluation seeds are scored.
+schema_version: 1
+experiment: neuro-symbolic-ablation-v2-phase4
+label: PHASE4 — FROZEN FULL EVALUATION
+parent_benchmark: configs/benchmark_v2_full.yaml
+dataset_hash: 4e7e9da4a009a3345498b907d7963dc6d1561e63ba974d37ffa8f831398ec7b1
+dsls: [lists, arithmetic, strings, grids, fsm]
+evaluation_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+tasks_per_dsl_per_seed: 100
+candidate_evaluations: 2000
+max_program_length: 8
+neural_epochs: 8
+neural_lr: 0.003
+guide_epochs: 2
+guide_lr: 0.003
+daydream_programs: 8
+bootstrap_samples: 2000
+bootstrap_seed: 0
+primary_arms: [A0, A1, A2, A3, A4, A5, A6, A7, A8]
+ablations:
+  - A2_support_only
+  - A2_validated
+  - A3_dedup_none
+  - A3_dedup_syntactic
+  - A3_dedup_behavioral
+daydream_controls: [none, random, library, difficulty_controlled]
+conditions:
+  - standard_iid
+  - unseen_compositions
+  - no_idioms
+  - high_idiom_reuse
+  - longer_inputs
+  - larger_values
+  - cross_dsl
+condition_tasks_per_dsl_per_seed: 8
+condition_arms: [A0, A1, A2, A3, A5, A6, A7]
+budget_curve: [200, 500, 1000, 2000]
+budget_curve_rerun_arms: [A2, A3, A5, A6, A7]
+budget_curve_rerun_seeds: [0, 1, 2, 3]
+workers: 4
+meaningful_margin: 0.02
+hypothesis_alpha: 0.05

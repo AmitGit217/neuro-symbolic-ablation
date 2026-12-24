@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -39,6 +40,31 @@ def hash_jsonable(payload: Any) -> str:
     return hashlib.sha256(blob).hexdigest()
 
 
+def _hardware() -> dict[str, Any]:
+    ram_bytes = None
+    try:
+        ram_bytes = int(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
+    except (ValueError, OSError, AttributeError):
+        ram_bytes = None
+    gpu = None
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            gpu = torch.cuda.get_device_name(0)
+        else:
+            gpu = None
+    except Exception:
+        gpu = None
+    return {
+        "cpu_count": os.cpu_count(),
+        "ram_bytes": ram_bytes,
+        "gpu": gpu,
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+    }
+
+
 def collect_metadata(
     repo_root: str | Path,
     config: dict[str, Any],
@@ -51,11 +77,13 @@ def collect_metadata(
         "dataset_hash": dataset_hash,
         "python_version": sys.version,
         "platform": platform.platform(),
+        "hardware": _hardware(),
         "dependencies": {
             "numpy": _pkg_version("numpy"),
             "torch": _pkg_version("torch"),
             "PyYAML": _pkg_version("PyYAML"),
             "pytest": _pkg_version("pytest"),
             "psutil": _pkg_version("psutil"),
+            "matplotlib": _pkg_version("matplotlib"),
         },
     }

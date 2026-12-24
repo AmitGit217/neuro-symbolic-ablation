@@ -55,14 +55,15 @@ class TaskNet(nn.Module):
 
     def encode(self, seqs: list[list[int]]):
         batch = len(seqs)
-        length = max(len(q) for q in seqs)
+        clipped = [list(q)[:POS_MAX] for q in seqs]
+        length = max(1, max((len(q) for q in clipped), default=1))
         ids = torch.full((batch, length), self.PAD, dtype=torch.long)
-        for i, query in enumerate(seqs):
+        for i, query in enumerate(clipped):
             for j, value in enumerate(query):
                 ids[i, j] = clip_token(int(value))
         embedded = self.val(ids) + self.pos(torch.arange(length)[None])
         outputs, _ = self.enc(embedded)
-        lens = torch.tensor([len(q) for q in seqs])
+        lens = torch.tensor([max(len(q), 1) for q in clipped])
         mask = torch.arange(length)[None] < lens[:, None]
         return outputs, mask
 
@@ -97,7 +98,7 @@ class TaskNet(nn.Module):
         with torch.no_grad():
             logits = self.fwd(
                 torch.full((len(queries),), tid, dtype=torch.long),
-                [encode_value(q, dsl) for q in queries],
+                [encode_value(q, dsl)[:LMAX_OUT] for q in queries],
             )
         preds = []
         for row in logits.argmax(-1).tolist():
@@ -123,14 +124,19 @@ def train_tasknet(model: TaskNet, data, epochs: int, lr: float, seed: int) -> di
             batch = [data[i] for i in order[b0 : b0 + 16]]
             tids = torch.tensor([row[0] for row in batch])
             targets = [row[2] for row in batch]
-            logits = model.fwd(tids, [encode_value(row[1]) for row in batch], [encode_value(t) for t in targets])
+            logits = model.fwd(
+                tids,
+                [encode_value(row[1])[:LMAX_OUT] for row in batch],
+                [encode_value(t)[:LMAX_OUT] for t in targets],
+            )
             packed = []
+            max_len = int(logits.shape[1])
             for target in targets:
-                rev = list(reversed(encode_value(target)))
+                rev = list(reversed(encode_value(target)[:LMAX_OUT]))[: max_len - 1]
                 packed.append(
                     [clip_token(v) for v in rev]
                     + [model.EOS]
-                    + [-100] * (logits.shape[1] - len(rev) - 1)
+                    + [-100] * (max_len - len(rev) - 1)
                 )
             loss = F.cross_entropy(
                 logits.reshape(-1, logits.shape[-1]),

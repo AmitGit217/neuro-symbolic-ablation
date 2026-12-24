@@ -1,0 +1,701 @@
+{
+  "ablation_summaries": {
+    "A2_support_only": {
+      "id_exact": {
+        "ci95_high": 0.5449999999999999,
+        "ci95_low": 0.5275974999999998,
+        "mean": 0.5362999999999999,
+        "n": 20,
+        "sd": 0.02070621569531846
+      },
+      "metrics": {
+        "candidate_evaluations_mean": 914.7417,
+        "duplicates_removed_mean": 0.0,
+        "evals_per_solved_mean": 270.96140220026103,
+        "id_exact_rate": 0.5363,
+        "n_tasks": 10000,
+        "ood_exact_rate": 0.4661,
+        "support_exact_rate": 0.6338,
+        "validation_exact_rate": 0.5379
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.47470249999999997,
+        "ci95_low": 0.45809999999999995,
+        "mean": 0.46610000000000007,
+        "n": 20,
+        "sd": 0.01905642590889101
+      }
+    },
+    "A2_validated": {
+      "id_exact": {
+        "ci95_high": 0.5454025000000001,
+        "ci95_low": 0.5283974999999999,
+        "mean": 0.5369000000000002,
+        "n": 20,
+        "sd": 0.020452512392317355
+      },
+      "metrics": {
+        "candidate_evaluations_mean": 913.0195,
+        "duplicates_removed_mean": 0.0,
+        "evals_per_solved_mean": 270.3948593779102,
+        "id_exact_rate": 0.5369,
+        "n_tasks": 10000,
+        "ood_exact_rate": 0.4661,
+        "support_exact_rate": 0.6347,
+        "validation_exact_rate": 0.5383
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.47420000000000007,
+        "ci95_low": 0.4587,
+        "mean": 0.46610000000000007,
+        "n": 20,
+        "sd": 0.01790589435441801
+      }
+    },
+    "A3_dedup_behavioral": {
+      "id_exact": {
+        "ci95_high": 0.604,
+        "ci95_low": 0.5901974999999999,
+        "mean": 0.5973,
+        "n": 20,
+        "sd": 0.016623065775887253
+      },
+      "metrics": {
+        "candidate_evaluations_mean": 789.1459,
+        "duplicates_removed_mean": 663.8666,
+        "evals_per_solved_mean": 272.35693956135947,
+        "id_exact_rate": 0.5973,
+        "n_tasks": 10000,
+        "ood_exact_rate": 0.5081,
+        "support_exact_rate": 0.7068,
+        "validation_exact_rate": 0.5998
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.5148025,
+        "ci95_low": 0.5009,
+        "mean": 0.5081,
+        "n": 20,
+        "sd": 0.016254230218623104
+      }
+    },
+    "A3_dedup_none": {
+      "id_exact": {
+        "ci95_high": 0.5454025000000001,
+        "ci95_low": 0.5283974999999999,
+        "mean": 0.5369000000000002,
+        "n": 20,
+        "sd": 0.020452512392317355
+      },
+      "metrics": {
+        "candidate_evaluations_mean": 913.0195,
+        "duplicates_removed_mean": 0.0,
+        "evals_per_solved_mean": 270.3948593779102,
+        "id_exact_rate": 0.5369,
+        "n_tasks": 10000,
+        "ood_exact_rate": 0.4661,
+        "support_exact_rate": 0.6347,
+        "validation_exact_rate": 0.5383
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.47420000000000007,
+        "ci95_low": 0.4587,
+        "mean": 0.46610000000000007,
+        "n": 20,
+        "sd": 0.01790589435441801
+      }
+    },
+    "A3_dedup_syntactic": {
+      "id_exact": {
+        "ci95_high": 0.5456025000000001,
+        "ci95_low": 0.5285,
+        "mean": 0.5371,
+        "n": 20,
+        "sd": 0.020636962240754227
+      },
+      "metrics": {
+        "candidate_evaluations_mean": 911.8773,
+        "duplicates_removed_mean": 2.6914,
+        "evals_per_solved_mean": 269.4192887730404,
+        "id_exact_rate": 0.5371,
+        "n_tasks": 10000,
+        "ood_exact_rate": 0.4662,
+        "support_exact_rate": 0.635,
+        "validation_exact_rate": 0.5385
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.47430000000000005,
+        "ci95_low": 0.4588,
+        "mean": 0.4662,
+        "n": 20,
+        "sd": 0.017992981087664502
+      }
+    },
+    "A5_no_daydream": {
+      "id_exact": {
+        "ci95_high": 0.6019,
+        "ci95_low": 0.5894974999999999,
+        "mean": 0.5958,
+        "n": 20,
+        "sd": 0.014965222842872822
+      },
+      "metrics": {
+        "candidate_evaluations_mean": 791.1704,
+        "duplicates_removed_mean": 635.0868,
+        "evals_per_solved_mean": 269.7836522322927,
+        "id_exact_rate": 0.5958,
+        "n_tasks": 10000,
+        "ood_exact_rate": 0.5061,
+        "support_exact_rate": 0.705,
+        "validation_exact_rate": 0.5968
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.5136999999999999,
+        "ci95_low": 0.49829999999999985,
+        "mean": 0.5060999999999999,
+        "n": 20,
+        "sd": 0.017344497079689828
+      }
+    },
+    "A6_difficulty_controlled": {
+      "id_exact": {
+        "ci95_high": 0.6045,
+        "ci95_low": 0.5904974999999999,
+        "mean": 0.5978000000000001,
+        "n": 20,
+        "sd": 0.016491145949776874
+      },
+      "metrics": {
+        "candidate_evaluations_mean": 792.5437,
+        "duplicates_removed_mean": 642.4302,
+        "evals_per_solved_mean": 275.1114084978254,
+        "id_exact_rate": 0.5978,
+        "n_tasks": 10000,
+        "ood_exact_rate": 0.5091,
+        "support_exact_rate": 0.7054,
+        "validation_exact_rate": 0.5987
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.5172025,
+        "ci95_low": 0.5018974999999999,
+        "mean": 0.5091,
+        "n": 20,
+        "sd": 0.01799970759996426
+      }
+    },
+    "A6_library": {
+      "id_exact": {
+        "ci95_high": 0.6025025,
+        "ci95_low": 0.5882974999999999,
+        "mean": 0.5956,
+        "n": 20,
+        "sd": 0.016816032450266655
+      },
+      "metrics": {
+        "candidate_evaluations_mean": 792.3559,
+        "duplicates_removed_mean": 641.1746,
+        "evals_per_solved_mean": 271.5285426460712,
+        "id_exact_rate": 0.5956,
+        "n_tasks": 10000,
+        "ood_exact_rate": 0.5061,
+        "support_exact_rate": 0.705,
+        "validation_exact_rate": 0.5969
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.5141,
+        "ci95_low": 0.4981999999999999,
+        "mean": 0.5061,
+        "n": 20,
+        "sd": 0.018370170328408424
+      }
+    },
+    "A6_random": {
+      "id_exact": {
+        "ci95_high": 0.6023000000000001,
+        "ci95_low": 0.5873975,
+        "mean": 0.5950999999999999,
+        "n": 20,
+        "sd": 0.017905894354418018
+      },
+      "metrics": {
+        "candidate_evaluations_mean": 793.9223,
+        "duplicates_removed_mean": 641.523,
+        "evals_per_solved_mean": 272.8017139976475,
+        "id_exact_rate": 0.5951,
+        "n_tasks": 10000,
+        "ood_exact_rate": 0.506,
+        "support_exact_rate": 0.7042,
+        "validation_exact_rate": 0.5971
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.5139,
+        "ci95_low": 0.49779999999999996,
+        "mean": 0.506,
+        "n": 20,
+        "sd": 0.018547236990991423
+      }
+    }
+  },
+  "arm_metrics": {
+    "A0": {
+      "candidate_evaluations_mean": 1302.8462,
+      "id_exact": {
+        "ci95_high": 0.3674025,
+        "ci95_low": 0.3579,
+        "mean": 0.3626,
+        "n": 20,
+        "sd": 0.011203382947738786
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.32730000000000004,
+        "ci95_low": 0.319,
+        "mean": 0.3231,
+        "n": 20,
+        "sd": 0.009721923136585901
+      },
+      "support_exact": {
+        "ci95_high": 0.42379999999999995,
+        "ci95_low": 0.41109999999999997,
+        "mean": 0.41740000000000005,
+        "n": 20,
+        "sd": 0.014869254750729949
+      }
+    },
+    "A1": {
+      "candidate_evaluations_mean": 905.401,
+      "id_exact": {
+        "ci95_high": 0.5501025,
+        "ci95_low": 0.5339975,
+        "mean": 0.5421,
+        "n": 20,
+        "sd": 0.019493318693444946
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.47519999999999996,
+        "ci95_low": 0.4598974999999999,
+        "mean": 0.4675000000000001,
+        "n": 20,
+        "sd": 0.01755442664221312
+      },
+      "support_exact": {
+        "ci95_high": 0.6491,
+        "ci95_low": 0.6302,
+        "mean": 0.6401,
+        "n": 20,
+        "sd": 0.021230315960660467
+      }
+    },
+    "A2": {
+      "candidate_evaluations_mean": 913.0195,
+      "id_exact": {
+        "ci95_high": 0.5454025000000001,
+        "ci95_low": 0.5283974999999999,
+        "mean": 0.5369000000000002,
+        "n": 20,
+        "sd": 0.020452512392317355
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.47420000000000007,
+        "ci95_low": 0.4587,
+        "mean": 0.46610000000000007,
+        "n": 20,
+        "sd": 0.01790589435441801
+      },
+      "support_exact": {
+        "ci95_high": 0.6433,
+        "ci95_low": 0.6257975,
+        "mean": 0.6347,
+        "n": 20,
+        "sd": 0.020347248617830133
+      }
+    },
+    "A3": {
+      "candidate_evaluations_mean": 789.1459,
+      "id_exact": {
+        "ci95_high": 0.604,
+        "ci95_low": 0.5901974999999999,
+        "mean": 0.5973,
+        "n": 20,
+        "sd": 0.016623065775887253
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.5148025,
+        "ci95_low": 0.5009,
+        "mean": 0.5081,
+        "n": 20,
+        "sd": 0.016254230218623104
+      },
+      "support_exact": {
+        "ci95_high": 0.7131,
+        "ci95_low": 0.7004974999999999,
+        "mean": 0.7068000000000001,
+        "n": 20,
+        "sd": 0.015084324383453935
+      }
+    },
+    "A4": {
+      "candidate_evaluations_mean": 0.0,
+      "id_exact": {
+        "ci95_high": 0.0006000000000000001,
+        "ci95_low": 0.0,
+        "mean": 0.00030000000000000003,
+        "n": 20,
+        "sd": 0.0007326950970650467
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "mean": 0.0,
+        "n": 20,
+        "sd": 0.0
+      },
+      "support_exact": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "mean": 0.0,
+        "n": 20,
+        "sd": 0.0
+      }
+    },
+    "A5": {
+      "candidate_evaluations_mean": 791.1704,
+      "id_exact": {
+        "ci95_high": 0.6019,
+        "ci95_low": 0.5894974999999999,
+        "mean": 0.5958,
+        "n": 20,
+        "sd": 0.014965222842872822
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.5136999999999999,
+        "ci95_low": 0.49829999999999985,
+        "mean": 0.5060999999999999,
+        "n": 20,
+        "sd": 0.017344497079689828
+      },
+      "support_exact": {
+        "ci95_high": 0.7106,
+        "ci95_low": 0.6989,
+        "mean": 0.705,
+        "n": 20,
+        "sd": 0.014646716894562877
+      }
+    },
+    "A6": {
+      "candidate_evaluations_mean": 792.3559,
+      "id_exact": {
+        "ci95_high": 0.6025025,
+        "ci95_low": 0.5882974999999999,
+        "mean": 0.5956,
+        "n": 20,
+        "sd": 0.016816032450266655
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.5141,
+        "ci95_low": 0.4981999999999999,
+        "mean": 0.5061,
+        "n": 20,
+        "sd": 0.018370170328408424
+      },
+      "support_exact": {
+        "ci95_high": 0.7106000000000001,
+        "ci95_low": 0.6992999999999999,
+        "mean": 0.7050000000000001,
+        "n": 20,
+        "sd": 0.013603405146467823
+      }
+    },
+    "A7": {
+      "candidate_evaluations_mean": 797.9563,
+      "id_exact": {
+        "ci95_high": 0.5992999999999999,
+        "ci95_low": 0.5851999999999999,
+        "mean": 0.5922999999999999,
+        "n": 20,
+        "sd": 0.017329925440966957
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.5108,
+        "ci95_low": 0.49640000000000006,
+        "mean": 0.5039,
+        "n": 20,
+        "sd": 0.016914335246828525
+      },
+      "support_exact": {
+        "ci95_high": 0.7069049999999999,
+        "ci95_low": 0.6948000000000001,
+        "mean": 0.7006999999999999,
+        "n": 20,
+        "sd": 0.014914140234937041
+      }
+    },
+    "A8": {
+      "candidate_evaluations_mean": 0.0,
+      "id_exact": {
+        "ci95_high": 0.010400000000000001,
+        "ci95_low": 0.007100000000000002,
+        "mean": 0.008800000000000002,
+        "n": 20,
+        "sd": 0.0037500877182723128
+      },
+      "n_tasks": 10000,
+      "ood_exact": {
+        "ci95_high": 0.0035000000000000005,
+        "ci95_low": 0.0017000000000000001,
+        "mean": 0.0026000000000000003,
+        "n": 20,
+        "sd": 0.0021618705350983244
+      },
+      "support_exact": {
+        "ci95_high": 0.04710000000000001,
+        "ci95_low": 0.03600000000000001,
+        "mean": 0.04150000000000001,
+        "n": 20,
+        "sd": 0.013152946437965905
+      }
+    }
+  },
+  "dataset_hash": "4e7e9da4a009a3345498b907d7963dc6d1561e63ba974d37ffa8f831398ec7b1",
+  "label": "PHASE4 \u2014 FROZEN FULL EVALUATION",
+  "metadata": {
+    "candidate_evaluations": 2000,
+    "config_hash": "f20275d0fed01e7d433685be21d12bf958933d19ce19544392cbd0786872c294",
+    "dataset_hash": "4e7e9da4a009a3345498b907d7963dc6d1561e63ba974d37ffa8f831398ec7b1",
+    "dependencies": {
+      "PyYAML": "6.0.1",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2",
+      "pytest": "9.2.0",
+      "torch": "2.16.0"
+    },
+    "evaluation_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "git_commit": "066860f53f5b0320d3faf226737061a354808a5b",
+    "hardware": {
+      "cpu_count": 4,
+      "gpu": null,
+      "machine": "x86_64",
+      "processor": "x86_64",
+      "ram_bytes": 16780632064
+    },
+    "include_ablations": true,
+    "include_budget_curves": true,
+    "include_conditions": true,
+    "label": "PHASE4 \u2014 FROZEN FULL EVALUATION",
+    "max_program_length": 8,
+    "n_evaluation_tasks": 10000,
+    "phase": 4,
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "python_version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "workers": 4
+  },
+  "primary_comparisons": [
+    {
+      "ci95_high": 0.18930000000000002,
+      "ci95_low": 0.16970000000000002,
+      "cohens_dz": 7.643307518571816,
+      "control": "A0",
+      "control_mean": 0.3626,
+      "mean_difference": 0.17950000000000002,
+      "metric": "id_exact",
+      "n_seeds": 20,
+      "n_tasks": 10000,
+      "p_holm": 0.0029985007496251873,
+      "p_value": 0.0004997501249375312,
+      "std_difference": 0.02348459741595486,
+      "treatment": "A1",
+      "treatment_mean": 0.5421
+    },
+    {
+      "ci95_high": -0.0022,
+      "ci95_low": -0.0083025,
+      "cohens_dz": -0.7214023799802488,
+      "control": "A1",
+      "control_mean": 0.5421,
+      "mean_difference": -0.0052000000000000015,
+      "metric": "id_exact",
+      "n_seeds": 20,
+      "n_tasks": 10000,
+      "p_holm": 0.0029985007496251873,
+      "p_value": 0.0004997501249375312,
+      "std_difference": 0.007208182484984831,
+      "treatment": "A2",
+      "treatment_mean": 0.5369000000000002
+    },
+    {
+      "ci95_high": 0.06760250000000001,
+      "ci95_low": 0.053397500000000014,
+      "cohens_dz": 3.654940181099124,
+      "control": "A2",
+      "control_mean": 0.5369000000000002,
+      "mean_difference": 0.06040000000000001,
+      "metric": "id_exact",
+      "n_seeds": 20,
+      "n_tasks": 10000,
+      "p_holm": 0.0029985007496251873,
+      "p_value": 0.0004997501249375312,
+      "std_difference": 0.016525578260445387,
+      "treatment": "A3",
+      "treatment_mean": 0.5973
+    },
+    {
+      "ci95_high": 0.0024000000000000002,
+      "ci95_low": -0.0051,
+      "cohens_dz": -0.16955577071071523,
+      "control": "A3",
+      "control_mean": 0.5973,
+      "mean_difference": -0.0015,
+      "metric": "id_exact",
+      "n_seeds": 20,
+      "n_tasks": 10000,
+      "p_holm": 0.794,
+      "p_value": 0.397,
+      "std_difference": 0.00884664670339767,
+      "treatment": "A5",
+      "treatment_mean": 0.5958
+    },
+    {
+      "ci95_high": 0.0031,
+      "ci95_low": -0.0034000000000000002,
+      "cohens_dz": -0.025966074935412427,
+      "control": "A5",
+      "control_mean": 0.5958,
+      "mean_difference": -0.00019999999999999982,
+      "metric": "id_exact",
+      "n_seeds": 20,
+      "n_tasks": 10000,
+      "p_holm": 0.915,
+      "p_value": 0.915,
+      "std_difference": 0.007702357807157085,
+      "treatment": "A6",
+      "treatment_mean": 0.5956
+    },
+    {
+      "ci95_high": -0.0018,
+      "ci95_low": -0.008100000000000001,
+      "cohens_dz": -0.6669007079821674,
+      "control": "A3",
+      "control_mean": 0.5973,
+      "mean_difference": -0.005,
+      "metric": "id_exact",
+      "n_seeds": 20,
+      "n_tasks": 10000,
+      "p_holm": 0.003,
+      "p_value": 0.001,
+      "std_difference": 0.00749736795921005,
+      "treatment": "A7",
+      "treatment_mean": 0.5922999999999999
+    }
+  ],
+  "resources": {
+    "A0": {
+      "candidate_evaluations": 13028462,
+      "cpu_ms": 741809.1847600001,
+      "neural_evals": 0,
+      "peak_rss_bytes": 778911744,
+      "primitive_ops": 52113848,
+      "wall_ms": 769411.2564480008
+    },
+    "A1": {
+      "candidate_evaluations": 9054010,
+      "cpu_ms": 1088442.2494199995,
+      "neural_evals": 0,
+      "peak_rss_bytes": 787857408,
+      "primitive_ops": 36216040,
+      "wall_ms": 1116833.3187529985
+    },
+    "A2": {
+      "candidate_evaluations": 9130195,
+      "cpu_ms": 1045853.4617969994,
+      "neural_evals": 0,
+      "peak_rss_bytes": 788860928,
+      "primitive_ops": 38621088,
+      "wall_ms": 1074743.875588
+    },
+    "A3": {
+      "candidate_evaluations": 7891459,
+      "cpu_ms": 1426258.998889,
+      "neural_evals": 0,
+      "peak_rss_bytes": 794595328,
+      "primitive_ops": 33934392,
+      "wall_ms": 1454709.263079999
+    },
+    "A4": {
+      "candidate_evaluations": 0,
+      "cpu_ms": 3640025.995384999,
+      "neural_evals": 80000,
+      "peak_rss_bytes": 979914752,
+      "primitive_ops": 0,
+      "wall_ms": 3673621.2100030016
+    },
+    "A5": {
+      "candidate_evaluations": 7911704,
+      "cpu_ms": 2397521.9176359973,
+      "neural_evals": 7911704,
+      "peak_rss_bytes": 1065074688,
+      "primitive_ops": 34089448,
+      "wall_ms": 2433307.001649
+    },
+    "A6": {
+      "candidate_evaluations": 7923559,
+      "cpu_ms": 2316622.8046529978,
+      "neural_evals": 7923559,
+      "peak_rss_bytes": 1061494784,
+      "primitive_ops": 34076616,
+      "wall_ms": 2343767.315400006
+    },
+    "A7": {
+      "candidate_evaluations": 7979563,
+      "cpu_ms": 1384883.5090190019,
+      "neural_evals": 0,
+      "peak_rss_bytes": 1059872768,
+      "primitive_ops": 36314300,
+      "wall_ms": 1415016.1798969954
+    },
+    "A8": {
+      "candidate_evaluations": 0,
+      "cpu_ms": 1698286.705026998,
+      "neural_evals": 120000,
+      "peak_rss_bytes": 1059495936,
+      "primitive_ops": 0,
+      "wall_ms": 1722515.8902069982
+    }
+  }
+}
