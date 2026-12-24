@@ -1,0 +1,21 @@
+# Frozen configuration schema for Neuro-Symbolic Ablation v2.0.
+# Loaders reject unknown top-level keys and missing required fields.
+schema_version: 1
+required_benchmark_keys:
+  - schema_version
+  - experiment
+  - dsl
+  - splits
+  - generation
+  - leakage
+required_budget_keys:
+  - schema_version
+  - candidate_evaluations
+  - max_program_length
+  - max_macros
+required_arm_keys:
+  - schema_version
+  - arm_id
+  - name
+  - family
+  - search

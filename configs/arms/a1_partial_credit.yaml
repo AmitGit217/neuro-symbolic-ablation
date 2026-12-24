@@ -1,0 +1,20 @@
+schema_version: 1
+arm_id: A1
+name: Best-first partial credit
+family: symbolic
+search:
+  algorithm: best_first
+  objective: partial_credit
+  primitive_order: uniform_declaration
+  tie_break: score_then_length_then_lexicographic_then_insertion
+  depth_penalty: 0.2
+  deduplicate: false
+  use_library: false
+  require_macro_validation: false
+partial_credit:
+  enabled: true
+  length_weight: 0.25
+  positional_weight: 0.40
+  jaccard_weight: 0.35
+  frozen: true
+  tuned_on: development

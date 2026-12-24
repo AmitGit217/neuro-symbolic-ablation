@@ -1,0 +1,11 @@
+# Tiny deterministic settings for Phase 1 smoke checks. Not used for claims.
+schema_version: 1
+development_seed: 100
+meta_train_seed: 200
+counts_by_depth: {1: 2, 2: 2, 3: 0, 4: 0}
+max_hidden_depth: 2
+candidate_evaluations: 250
+max_program_length: 4
+neural_epochs: 2
+neural_lr: 0.003
+a8_epochs: 4

@@ -1,0 +1,17 @@
+schema_version: 1
+arm_id: A6
+name: A5 + synthetic daydreaming
+family: hybrid
+status: reserved_for_phase_3
+search:
+  algorithm: best_first
+  objective: partial_credit
+  deduplicate: true
+  use_library: true
+  require_macro_validation: true
+partial_credit:
+  enabled: true
+  length_weight: 0.25
+  positional_weight: 0.40
+  jaccard_weight: 0.35
+  frozen: true

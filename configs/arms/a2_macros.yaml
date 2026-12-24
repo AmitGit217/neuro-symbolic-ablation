@@ -1,0 +1,24 @@
+schema_version: 1
+arm_id: A2
+name: Partial credit + verified macros
+family: symbolic
+search:
+  algorithm: best_first
+  objective: partial_credit
+  primitive_order: uniform_declaration
+  tie_break: score_then_length_then_lexicographic_then_insertion
+  depth_penalty: 0.2
+  deduplicate: false
+  use_library: true
+  require_macro_validation: true
+partial_credit:
+  enabled: true
+  length_weight: 0.25
+  positional_weight: 0.40
+  jaccard_weight: 0.35
+  frozen: true
+  tuned_on: development
+library:
+  validation_enabled: true
+  max_macros: 9
+  top_k: 3
